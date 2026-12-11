@@ -1,0 +1,9 @@
+dataset,model,budget,new_fits
+kidd,tabpfn,128,65868
+kidd,tabpfn,256,158571
+kidd,xgboost,128,65874
+kidd,xgboost,256,157752
+seldin,tabpfn,128,108852
+seldin,tabpfn,256,145731
+seldin,xgboost,128,108894
+seldin,xgboost,256,146130

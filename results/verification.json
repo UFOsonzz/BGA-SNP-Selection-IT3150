@@ -1,0 +1,26 @@
+[
+  {
+    "run": "kidd_tabpfn_seed42",
+    "status": "running",
+    "verified_steps": 1,
+    "cached_subsets": 1785
+  },
+  {
+    "run": "kidd_xgboost_seed42",
+    "status": "pass",
+    "verified_steps": 15,
+    "cached_subsets": 6853
+  },
+  {
+    "run": "seldin_tabpfn_seed42",
+    "status": "running",
+    "verified_steps": 0,
+    "cached_subsets": 1853
+  },
+  {
+    "run": "seldin_xgboost_seed42",
+    "status": "running",
+    "verified_steps": 3,
+    "cached_subsets": 29745
+  }
+]

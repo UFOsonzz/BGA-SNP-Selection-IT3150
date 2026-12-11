@@ -1,0 +1,21 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "dataset": "seldin",
+  "model": "tabpfn",
+  "seed": 42,
+  "status": "running",
+  "stage": "pair",
+  "unique_subsets": 2439,
+  "new_fits_this_process": 1890,
+  "elapsed_this_process": 1539.4035482406616,
+  "updated_at": "2026-10-25 23:42:55",
+  "selected": [],
+  "step": 1,
+  "candidates_done": 2438,
+  "candidates_total": 8001,
+  "last_pair": [
+    21,
+    23
+  ],
+  "last_accuracy": 0.2435129740518962
+}

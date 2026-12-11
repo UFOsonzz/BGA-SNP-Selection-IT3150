@@ -1,0 +1,32 @@
+{
+  "slides": 15,
+  "week2_starts_at": 9,
+  "original_slide_xml_unchanged": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "original_slide_rendering_identical": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "pptx_zip": "pass",
+  "pdf_page_count": "pass",
+  "no_draft_status": "pass",
+  "text_within_page": "pass",
+  "files": {
+    "BGA_HUST_Feature_Selection_Tuan1_Tuan2.pptx": "27363ee8d33a0285615f482a64f962b0133ac40b71885cea67f12be187e44b04",
+    "BGA_HUST_Feature_Selection_Tuan1_Tuan2.pdf": "198f4fa1f7baa203a71c040f107bac5a81979527a88d92f424f556f0b0767134"
+  }
+}

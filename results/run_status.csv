@@ -1,0 +1,13 @@
+dataset,model,seed,status,stage,scored_subsets
+kidd,xgboost,42,hoàn tất,complete,6853
+kidd,tabpfn,42,đang chạy,pair,1787
+seldin,xgboost,42,đang chạy,pair,29752
+seldin,tabpfn,42,đang chạy,pair,1855
+kidd,xgboost,2024,chưa chạy,,0
+kidd,tabpfn,2024,chưa chạy,,0
+seldin,xgboost,2024,chưa chạy,,0
+seldin,tabpfn,2024,chưa chạy,,0
+kidd,xgboost,2026,chưa chạy,,0
+kidd,tabpfn,2026,chưa chạy,,0
+seldin,xgboost,2026,chưa chạy,,0
+seldin,tabpfn,2026,chưa chạy,,0

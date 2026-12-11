@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "paired_outer_folds": 50,
+  "formula_paths": 100,
+  "threshold_rows": 16,
+  "oof_samples_per_seed": 2504,
+  "stopping": "First inner deficit<=0.5pp",
+  "argmax": "Every new step reconstructed; prior prefix unchanged",
+  "attribution": "Baseline predictions match original1pp panels; descriptive single-SNP ablation",
+  "runner_sha256": "2e27cc17c7d0e1bf313761dde9d602423cf87d92c028d6d9edf3a999d1078228",
+  "scorer_sha256": "bda3014626f78569cebb49bc524185d1c5869c3728a51e7d581f007b515d7168"
+}

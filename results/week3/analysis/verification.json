@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "completed_outer_runs": 60,
+  "code_sha256": "bda3014626f78569cebb49bc524185d1c5869c3728a51e7d581f007b515d7168",
+  "nested_split_disjointness": "passed",
+  "out_of_fold_coverage": "each individual exactly once per seed per method and K",
+  "metrics_recomputed_from_predictions": "passed",
+  "frozen_panels_and_artifact_hashes": "passed",
+  "screened_candidates_and_accuracy_argmax": "reconstructed and verified at every step",
+  "note": "15 repeated folds are dependent; SD is descriptive, not an IID confidence interval"
+}

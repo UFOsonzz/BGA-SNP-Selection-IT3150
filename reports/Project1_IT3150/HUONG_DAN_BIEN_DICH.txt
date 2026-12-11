@@ -1,0 +1,3 @@
+Nguồn LaTeX báo cáo Project1 / IT3150
+
+Giữ nguyên main.tex, chapters/ và images/. Biên dịch main.tex bằng pdfLaTeX ba lần để có mục lục và trích dẫn. Có thể tải toàn bộ thư mục lên Overleaf. Cần các gói LaTeX tiếng Việt T5, babel Vietnamese, Latin Modern, TikZ, booktabs, algorithm, siunitx.

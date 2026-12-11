@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "outer_runs": 60,
+  "metric_rows": 2640,
+  "original_accuracy_and_macro_f1": "all rows agree within 1e-12",
+  "existing_class_recall": "all K20 values agree within 1e-12",
+  "independent_sklearn_checks": 37,
+  "labels": [
+    "AFR",
+    "AMR",
+    "EAS",
+    "EUR",
+    "SAS"
+  ],
+  "zero_division": 0,
+  "aggregation": "slide: per-fold macro metrics, mean and sample SD across 15 dependent folds; class table: pooled three-seed OOF, 2504 repeated individuals",
+  "note": "No model training, reselection or test-based retuning; raw experiment files unchanged",
+  "input_sha256": {
+    "all_predictions.csv": "6ae5e46bffb24cadd988b187286272f4fd0bacd83ad8e344d8c7d430aab80501",
+    "all_metrics.csv": "9841a62dc60fc551044f0587ef5a8143d730f73f1b0649da79b53feb1cd3a877"
+  },
+  "output_sha256": {
+    "classification_metrics_by_class_oof.csv": "4f019d6c16bcc34a1c8d2df2133e19d014466fd594c45d742909d6eaed0c66eb",
+    "classification_metrics_summary.csv": "4c738166ceb13028a8e2bf0e12d11937d52033d8fd5adaa0974d510aaba3431a",
+    "classification_metrics_selected_summary.csv": "a54fd8f8c5d8d78ce6a6670db9f1f15740f47a85fdc3964bbb954dbf7d4bc704",
+    "classification_metrics_oof_by_seed.csv": "58e3d6598c62f16df7accaf1dae10ae6e3de61c85b0a1dece773a452fc64fa4f",
+    "classification_metrics_by_class_fold.csv": "4993249f4aed56f01e9fd67b35cbd62008e25c9ab5903c114fe791889998e805",
+    "classification_metrics_by_fold.csv": "34d5521ce5670ed219f33fc20f0236f579f71258bd169138b1df6569ff4ff91c"
+  }
+}

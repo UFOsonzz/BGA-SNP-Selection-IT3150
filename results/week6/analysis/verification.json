@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "paired_outer_folds": 50,
+  "outer_evaluations": 100,
+  "seeds": [
+    42,
+    2024,
+    2026,
+    7,
+    12345
+  ],
+  "old_formula": "exact historical shortlist function",
+  "new_formula": "mean_inner_train(minmax(joint_MI)+minmax(G)+minmax(C_AF)-minmax(R))",
+  "adaptive_stop": "first inner deficit <=1 pp; no K20 cap",
+  "winners": "all shortlisted argmax decisions reconstructed",
+  "metrics": "recomputed from predictions",
+  "oof_coverage": "2504 unique samples per dataset/variant/seed",
+  "tabpfn_full": "historical predictions, identical splits and input hashes",
+  "wrapper_sha256": "bbdeda46dea76b3a449bd416443dc69be2582ad6f7ba735715a3a606cdbd68ad",
+  "artifact_hashes_sha256": "3c7a57da5a0f6f15f9032c3f2ab6ddf7c700abc41049228ab59537346b849320",
+  "audit_package_versions": {
+    "xgboost": "3.0.5",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3"
+  },
+  "output_sha256": {
+    "confusion_percent_kidd_old.csv": "7e2358545d9faa902cf78e0c33bf79f87115e9409dc7bc7a8458810cfa374c4f",
+    "confusion_percent_kidd_new.csv": "b4331ab240407e8274185ecdf3e779e15f5dd6818ae01e8c14eadd84c6df0101",
+    "confusion_counts_kidd_new.csv": "3afce75ca71ef58f9dc6cc9b9c05e3e563b95ab430258e8d37bd21631a6fd13e",
+    "selected_panels_by_fold.csv": "47d386075c9a9903af28ea1b88d782a5e4073064c4ec3bc35b1149a0b55abf86",
+    "confusion_percent_seldin_old.csv": "479af1bf52af4f5ef07a1e404a1c968d6593a9eec21bb63c99e504d1fb96fa02",
+    "metrics_oof_by_seed.csv": "9ddf1dd842edf1a72e8fa3c0851792e0cbed481052fda9647570b2e4bb2c2e86",
+    "compute_cost.csv": "f21c41b2e969981662cc70b4cb509f81ada51e22f9b2a909282ad0d7b22789c7",
+    "summary.csv": "fc9938582c93b406cddbf6b0c0640c4fbeed5375d6c78816e9b44db24df18cd5",
+    "selection_trace.csv": "f2cc2b6125f65f9355206cba88a6fbf86f88b68b5b3bc562d2b29e728d9ad59e",
+    "confusion_counts_kidd_old.csv": "0fbb95733071f93f13ffe4fc972addb7065cce6d37297abd4149726fa6665875",
+    "tabpfn_full_benchmark_by_seed.csv": "4d2dd8479df16eed9615041e7bf07140378bd58fb99dfc60affdfb7f2931c4b9",
+    "confusion_counts_seldin_new.csv": "7a05ea06817422ec337e8c23eefcb37f7a8cdcb7733532e56dd9214328497624",
+    "paired_five_seeds.csv": "4c4f74bdbab1aa8b8b2364cafa7fd3089b242d325d6baa309821055ce7a09e29",
+    "tabpfn_full_provenance.csv": "37e0d3fa0d7c5d8c3f0541cacbe66791f3539ba639dae170c211b65819811e2a",
+    "audit_by_fold.csv": "e4ee770c3fdd65952ca0be2bba1ede88f7fdf40e0c2fcd24190ee607d45e546b",
+    "panel_overlap_same_K.csv": "d0b88b986a5d2d0fab23145e0552821fb20bd9060584f5fa45ece9db37aba1bc",
+    "metrics_by_class_oof.csv": "8a0e4c86f292a7661431c8efda9f4170015dbfd5d6dbd91a46b9aaeabe76d064",
+    "selection_frequency_adaptive.csv": "0af74ef7430ce176e550a99ca1850691c8209072317f771a95f19446ea626157",
+    "accuracy_curve_by_seed.csv": "47c7da31eadf05c2fc7405f976ce7809518f5c19704ac6bc9f7d0e8e62c8bab1",
+    "confusion_counts_seldin_old.csv": "d7d93ae4cac824819c1aadc276c945e6104158cab7bdbabf42f39e06ceb1e0ff",
+    "confusion_percent_seldin_new.csv": "1ed7e979dfb63acee04c1d80fa3b4ddb7952243a6c248d77a4e5004738a2722f",
+    "panels_long.csv": "354cd5cac8e3a90e556ce0d12de8a14aa179c450333f0c097f7ea2769435edcc",
+    "metrics_by_fold.csv": "40e90c4efb084ec3827c033e18b514d0df332667c2797faa9531f538681fc097"
+  },
+  "limitations": "Repeated seeds reuse individuals; adaptive K differs; descriptive SD, no IID significance or external validation"
+}

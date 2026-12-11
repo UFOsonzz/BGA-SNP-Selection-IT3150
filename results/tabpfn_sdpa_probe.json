@@ -1,0 +1,30 @@
+[
+  {
+    "backend": "reference",
+    "threads": 1,
+    "seconds": 23.84371355700023,
+    "max_probability_error": 0.0,
+    "same_predictions": true
+  },
+  {
+    "backend": "sdpa",
+    "threads": 1,
+    "seconds": 6.774005967000448,
+    "max_probability_error": 1.6689300537109375e-06,
+    "same_predictions": true
+  },
+  {
+    "backend": "sdpa",
+    "threads": 2,
+    "seconds": 4.597956999999951,
+    "max_probability_error": 2.205371856689453e-06,
+    "same_predictions": true
+  },
+  {
+    "backend": "sdpa",
+    "threads": 4,
+    "seconds": 4.6695140520005225,
+    "max_probability_error": 2.5033950805664062e-06,
+    "same_predictions": true
+  }
+]

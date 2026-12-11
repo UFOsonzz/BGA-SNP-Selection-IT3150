@@ -1,0 +1,30 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "dataset": "seldin",
+  "model": "xgboost",
+  "seed": 42,
+  "status": "running",
+  "stage": "pair",
+  "unique_subsets": 31664,
+  "new_fits_this_process": 9059,
+  "elapsed_this_process": 2088.819897174835,
+  "updated_at": "2026-10-25 23:42:55",
+  "selected": [
+    3,
+    8,
+    18,
+    35,
+    59,
+    67,
+    91,
+    98
+  ],
+  "step": 5,
+  "candidates_done": 1149,
+  "candidates_total": 7021,
+  "last_pair": [
+    12,
+    27
+  ],
+  "last_accuracy": 0.8822355289421158
+}

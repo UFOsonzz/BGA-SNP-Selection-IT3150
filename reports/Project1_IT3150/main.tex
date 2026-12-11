@@ -1,0 +1,194 @@
+\documentclass[12pt,a4paper, twoside]{report}
+
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{2014}{\ensuremath{---}}
+\DeclareUnicodeCharacter{2013}{\ensuremath{--}}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{lmodern}
+\pdfmapfile{+lm.map}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\graphicspath{ {./images/} }
+\usepackage{float}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+\usepackage[labelfont=bf, font=small, labelsep=quad]{caption}
+\usepackage{url}
+\usepackage{xcolor} 
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{placeins}
+\usepackage{siunitx}
+\newtheoremstyle{plain_custom}
+  {} {} {\itshape} {} {\bfseries} {} { } {}
+
+\newtheoremstyle{definition_custom}
+  {} {} {\upshape} {} {\bfseries} {} { } {}
+
+\theoremstyle{definition_custom}
+\newtheorem{definition}{Định nghĩa}[section]
+\newtheorem{example}{Ví dụ}[section]
+\newtheorem{remark}{Nhận xét}[section]
+
+\theoremstyle{plain_custom}
+\newtheorem{theorem}{Định lý}[section]
+\newtheorem{lemma}{Bổ đề}[section]
+\newtheorem{proposition}{Mệnh đề}[section]
+\newtheorem{corollary}{Hệ quả}[section]
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}  
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt} 
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+
+\renewcommand{\proofname}{Chứng minh}
+
+\geometry{top=2cm,bottom=2cm,inner=3cm,outer=2cm}
+
+\newsavebox{\projecttablebox}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\setcounter{tocdepth}{1}
+
+
+
+
+
+
+
+% BEGIN PROJECT COMPACT LAYOUT
+\usepackage{needspace}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt}
+\setlength{\@fpbot}{0pt plus1fil}
+\renewcommand{\chapter}{\par\Needspace{8\baselineskip}\addvspace{18pt}%
+  \thispagestyle{plain}\@afterindentfalse\secdef\@chapter\@schapter}
+\def\@makechapterhead#1{{\parindent\z@\raggedright\normalfont
+  \ifnum\c@secnumdepth>\m@ne\Large\bfseries\@chapapp\space\thechapter.\space\fi
+  \Large\bfseries #1\par\nobreak\vskip12pt}}
+\def\@makeschapterhead#1{{\parindent\z@\raggedright\normalfont
+  \Large\bfseries #1\par\nobreak\vskip12pt}}
+\makeatother
+% END PROJECT COMPACT LAYOUT
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+    \fontsize{13pt}{15pt}\selectfont
+
+    \begin{titlepage}
+        \begin{tikzpicture}[overlay, remember picture]
+            \draw [line width=1pt] ($(current page.north west) + (2.5cm,-1.5cm)$) rectangle ($(current page.south east) + (-1.5cm,1.5cm)$);
+            \draw [line width=2pt] ($(current page.north west) + (2.6cm,-1.6cm)$) rectangle ($(current page.south east) + (-1.6cm,1.6cm)$);
+        \end{tikzpicture}
+
+        \begin{center}
+            {\fontsize{14pt}{16pt}\selectfont \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}} \\
+            {\fontsize{14pt}{16pt}\selectfont \textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}} \\ 
+            \vspace{0.3cm}
+            \rule{8cm}{0.8pt} 
+
+            \vspace{1.5cm} 
+            \includegraphics[width=3cm]{images/logo_bk.png} 
+
+            \vspace{1.5cm}
+            {\fontsize{18pt}{22pt}\selectfont \textbf{BÁO CÁO TỔNG HỢP PROJECT 1}} \\
+        
+            \vspace{0.6cm}
+            {\fontsize{16pt}{18pt}\selectfont \textbf{Lựa chọn SNP cho phân loại\\}}
+            \vspace{0.6cm}
+            {\fontsize{16pt}{18pt}\selectfont \textbf{nguồn gốc địa sinh học}}
+
+            \vfill 
+
+            \begin{flushleft}
+                \hspace{2cm}\textbf{Học phần:} Project 1 (IT3150)\\[0.3cm]
+                \hspace{2cm}\textbf{Giảng viên hướng dẫn:} TS. Nguyễn Thị Thu Giang\\[0.3cm]
+                \hspace{2cm}\textbf{Sinh viên:} Trần Lê Ngọc Tâm - 202416346\\
+            \end{flushleft}
+            \vfill 
+            {\fontsize{13pt}{15pt}\selectfont \textbf{HÀ NỘI, 12/2026}}
+        \end{center}
+    \end{titlepage}
+
+\setcounter{chapter}{0}  
+\renewcommand{\thesection}{\thechapter.\arabic{section}}  
+
+\newpage
+\begingroup
+    \setcounter{page}{1}
+    \hypersetup{linkcolor=black} 
+    \renewcommand{\contentsname}{\fontsize{28pt}{34pt}\selectfont\bfseries Mục lục}
+    \renewcommand{\baselinestretch}{1.0}\fontsize{11pt}{12pt}\selectfont 
+    \tableofcontents
+    \thispagestyle{empty}
+\endgroup
+\newpage
+
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true} 
+\setcounter{page}{1}
+
+\include{chapters/project1}
+
+
+\end{document}

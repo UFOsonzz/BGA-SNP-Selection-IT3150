@@ -1,0 +1,30 @@
+[
+  {
+    "k": 2,
+    "seconds": 1.1729636520003623,
+    "n_predictions": 501,
+    "training_pool": 1502,
+    "context_limit": 256
+  },
+  {
+    "k": 8,
+    "seconds": 3.6016980869999315,
+    "n_predictions": 501,
+    "training_pool": 1502,
+    "context_limit": 256
+  },
+  {
+    "k": 20,
+    "seconds": 7.648608810000042,
+    "n_predictions": 501,
+    "training_pool": 1502,
+    "context_limit": 256
+  },
+  {
+    "k": 127,
+    "seconds": 39.60890312900028,
+    "n_predictions": 501,
+    "training_pool": 1502,
+    "context_limit": 256
+  }
+]

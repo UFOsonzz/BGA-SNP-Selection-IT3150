@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "completed_outer_runs": 200,
+  "historical_baseline_runs": 60,
+  "new_outer_runs": 140,
+  "seeds": [
+    42,
+    2024,
+    2026,
+    7,
+    12345
+  ],
+  "budgets": [
+    128,
+    256
+  ],
+  "engine_sha256": "bda3014626f78569cebb49bc524185d1c5869c3728a51e7d581f007b515d7168",
+  "split_coverage": "2504 unique OOF samples per seed/method/K",
+  "metrics": "accuracy, macro P/R/F1 recomputed from outer predictions",
+  "unchanged_baseline_predictions": "exact equality between budgets",
+  "candidate_argmax": "reconstructed for every pair and single step",
+  "artifact_hashes": "ea3c99e921624731af8adec3dfd3f7371a34c67589d2cf24cbfe45dc390384ef",
+  "output_sha256": {
+    "summary_K20.csv": "ebd8990fe6cc98cb32f84f12efc1ea81fe7e18732b268dd676f9a8adb14f113c",
+    "audit_resume.json": "512b51b5672b0bc8d724d1fa75289fe3caded090e8e57851f8fc5afb13d7f540",
+    "compression_summary.csv": "09103234094c5eb43b76b2c175e2d288e64c566b2047caab164797d6f923a53f",
+    "paired_panel_overlap.csv": "efa5eb09245b08e1ad780b2dceeb9698c8d0cf85c915453cc9c82f48d38284ea",
+    "selection_frequency.csv": "2b9b311732802788a023c521880c27e4e784ca62a0c4a662827abcb65bdb0131",
+    "selected_oof_by_seed.csv": "b1c36ddd08fc8c7f65b01577bccf5995d31e4614256e847c665464c7eaad11b5",
+    "metrics_oof_by_seed.csv": "9ba19b3da145b6c2957c128ef0bd704ff35c1d9fa33e27dd205f6045ff7fbcb3",
+    "compute_cost.csv": "30417a0138839cf469bf16ed41f75f56ae484747f3a9a462b1081fd2715170e1",
+    "new_inner_fit_counts.csv": "598bb6e07ed430ae05cb9509e2e7f423ad708394280d229cb24559f298c4835d",
+    "compact_K20_vs_full.csv": "51f0681734274f23a3b8920267ece921a430b7aa22de06b9fdad2eb1f03325bd",
+    "artifact_hashes.json": "ea3c99e921624731af8adec3dfd3f7371a34c67589d2cf24cbfe45dc390384ef",
+    "paired_five_seed_K20.csv": "7bdc195b6fad9258bb6e38699b84e0f15a893166fc92b5e4db0b59803b096273",
+    "metrics_by_class_oof.csv": "237d83f65c8d4147c6a43d4ba79113ae75d8b8f56cba8b78d4a9d581828c85d7",
+    "stability.csv": "44fb704315ec451ee6c2b0d234d819fea037ebd07950911e2f3e24347660b19b",
+    "panels.json": "259bd4f3e98ed743ea238916a67c3580d986d905100b817989c8feccc9cfc4d2",
+    "doubling_decision.csv": "e6bc21f533d4d3c89fbe761ada0e34d70c65c2d0e14828ae89e36304d8ba0cbe",
+    "So_sanh_5_lan_chay_128_256.xlsx": "3a43c0044924f1c26dd1a1e152e88da33a87dd035fbd2a1b46c546804a9beae3",
+    "class_summary_K20.csv": "8b7c910982c64392e97bf4029b079c871093f2e355cc0a3ea88c17f6d27f991e",
+    "metrics_by_fold.csv": "4401d0d88eb553d8d6e8374085519e13b0f720398f0e2ea79766d730d66e32a8"
+  },
+  "warning": "Repeated folds and seeds share people. SD and Jaccard distributions are descriptive; no IID CI or p-values."
+}

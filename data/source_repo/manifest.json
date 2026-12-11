@@ -1,0 +1,38 @@
+{
+  "repo": "https://github.com/Linh126-minari/Project1_HUST_2026",
+  "commit": "cd84b3e2d8d866b92d5b10f7ca3fa8de5f7c0ab9",
+  "files": [
+    {
+      "path": "data/aims_dosage_192.raw",
+      "sha256": "736a4fad280ea10a802622d19f1de6302f40fa7a014643b7122f9e4b1831ccb4"
+    },
+    {
+      "path": "data/metadata.ped",
+      "sha256": "ea9fbf15d86b4f7ce8bd707f89005df141c1bf6a78d4da5f8b6cfd7c59b2cfad"
+    },
+    {
+      "path": "data/combined_192_grch37.json",
+      "sha256": "03425fe6d2196a1a1c37afbafd381d184925cf446fc9720b2d5dd2d3903bc5d9"
+    },
+    {
+      "path": "data/processed/matrix_192_superpop.csv",
+      "sha256": "a842d1773851a5f7c99f248f03dba3ffe10c27f807949951d9e4790fb9068aea"
+    },
+    {
+      "path": "data/processed/snp_mapping_192.json",
+      "sha256": "29b01129eb2a7fb5dd5ae3a379565c5d1106a32c14193063d7ac833a553b1380"
+    },
+    {
+      "path": "data/reference/FROGAncestryCalc/SNPInfo/55_aisnps_alleles.txt",
+      "sha256": "c277bf44cee665a4e7733cdb0572ea2080a7408606719253393cdcb9d2dde5b6"
+    },
+    {
+      "path": "data/reference/FROGAncestryCalc/SNPInfo/128_aisnps_alleles.txt",
+      "sha256": "83160ac0f0831960ffe0eb1184877e28e35eb10a23126c8d3e852dfa4fb731f7"
+    },
+    {
+      "path": "data/reference/FROGAncestryCalc/SNPInfo/combined_alleles.txt",
+      "sha256": "4246c602a04fde684ed108b2045be890112f9dd49f2313381e7a4eb249e7f76f"
+    }
+  ]
+}

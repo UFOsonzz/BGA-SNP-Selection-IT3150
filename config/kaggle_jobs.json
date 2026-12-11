@@ -1,0 +1,281 @@
+[
+  {
+    "id": "ufosonzz/bga-week3-kidd-tabpfn-20261030",
+    "title": "BGA Week3 kidd tabpfn 20261030",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week3-kidd-xgboost-20261030",
+    "title": "BGA Week3 kidd xgboost 20261030",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week3-seldin-tabpfn-20261030",
+    "title": "BGA Week3 seldin tabpfn 20261030",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week3-seldin-xgboost-20261030",
+    "title": "BGA Week3 seldin xgboost 20261030",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week4-kidd-tabpfn-20261107",
+    "title": "BGA Week4 kidd tabpfn 20261107",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week4-kidd-xgboost-20261107",
+    "title": "BGA Week4 kidd xgboost 20261107",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week4-seldin-tabpfn-20261107",
+    "title": "BGA Week4 seldin tabpfn 20261107",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week4-seldin-xgboost-20261107",
+    "title": "BGA Week4 seldin xgboost 20261107",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-kidd-a-xgboost-1024-old-new",
+    "title": "BGA Week6 kidd-a XGBoost 1024 old new",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-kidd-b-xgboost-1024-old-new",
+    "title": "BGA Week6 kidd-b XGBoost 1024 old new",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-recover-sa1-20261115",
+    "title": "bga week6 recover sa1 20261115",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-a-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-recover-sa2-20261115",
+    "title": "bga week6 recover sa2 20261115",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-a-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-recover-sa3-20261115",
+    "title": "bga week6 recover sa3 20261115",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-a-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-recover-sb1-20261115",
+    "title": "bga week6 recover sb1 20261115",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-b-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-seldin-a-xgboost-1024-old-new",
+    "title": "BGA Week6 seldin-a XGBoost 1024 old new",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-a-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week6-seldin-b-xgboost-1024-old-new",
+    "title": "BGA Week6 seldin-b XGBoost 1024 old new",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030",
+      "ufosonzz/bga-week6-checkpoint-seldin-b-20261115"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week7-kidd-a-delta005-20261207",
+    "title": "bga week7 kidd a delta005 20261207",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week7-kidd-parent-20261207"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week7-kidd-b-delta005-20261207",
+    "title": "bga week7 kidd b delta005 20261207",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week7-kidd-parent-20261207"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week7-seldin-a-delta005-20261207",
+    "title": "bga week7 seldin a delta005 20261207",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week7-seldin-parent-20261207"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week7-seldin-b-delta005-20261207",
+    "title": "bga week7 seldin b delta005 20261207",
+    "code_file": "run.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": false,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week7-seldin-parent-20261207"
+    ]
+  },
+  {
+    "id": "ufosonzz/bga-week3-gpu-pilot-20261030",
+    "title": "BGA Week3 GPU Pilot 20261030",
+    "code_file": "pilot.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "dataset_sources": [
+      "ufosonzz/bga-week3-private-inputs-20261030"
+    ]
+  }
+]

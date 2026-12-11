@@ -1,0 +1,12 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "dataset": "kidd",
+  "model": "xgboost",
+  "seed": 42,
+  "status": "running",
+  "stage": "complete",
+  "unique_subsets": 6853,
+  "new_fits_this_process": 6464,
+  "elapsed_this_process": 949.5898380279541,
+  "updated_at": "2026-10-25 22:05:12"
+}

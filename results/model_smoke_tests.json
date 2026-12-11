@@ -1,0 +1,12 @@
+[
+  {
+    "model": "xgboost",
+    "status": "pass",
+    "fixture": "synthetic 100 rows, 2 features; not experimental evidence"
+  },
+  {
+    "model": "tabpfn",
+    "status": "pass",
+    "fixture": "synthetic 100 rows, 2 features; not experimental evidence"
+  }
+]

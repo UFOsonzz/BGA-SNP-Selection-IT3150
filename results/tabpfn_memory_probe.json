@@ -1,0 +1,23 @@
+[
+  {
+    "saving": "auto",
+    "threads": 2,
+    "seconds": 8.272606703000747,
+    "max_probability_error": 0.0,
+    "same_predictions": true
+  },
+  {
+    "saving": false,
+    "threads": 2,
+    "seconds": 7.589587352000308,
+    "max_probability_error": 4.172325134277344e-07,
+    "same_predictions": true
+  },
+  {
+    "saving": false,
+    "threads": 4,
+    "seconds": 7.5516961379998975,
+    "max_probability_error": 8.940696716308594e-07,
+    "same_predictions": true
+  }
+]

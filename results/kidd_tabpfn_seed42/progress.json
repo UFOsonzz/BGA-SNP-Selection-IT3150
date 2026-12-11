@@ -1,0 +1,24 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "dataset": "kidd",
+  "model": "tabpfn",
+  "seed": 42,
+  "status": "running",
+  "stage": "pair",
+  "unique_subsets": 2223,
+  "new_fits_this_process": 1649,
+  "elapsed_this_process": 1541.0482442378998,
+  "updated_at": "2026-10-25 23:42:57",
+  "selected": [
+    41,
+    53
+  ],
+  "step": 2,
+  "candidates_done": 737,
+  "candidates_total": 1378,
+  "last_pair": [
+    16,
+    42
+  ],
+  "last_accuracy": 0.8143712574850299
+}

@@ -1,0 +1,3 @@
+dataset,n_samples,nominal_snps,n_snps,missing_cells,duplicate_ids,duplicate_genotype_rows,n_populations,n_classes,biallelic_snps
+kidd,2504,55,55,0,0,0,26,5,55
+seldin,2504,128,127,0,0,0,26,5,127

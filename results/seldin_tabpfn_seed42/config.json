@@ -1,0 +1,41 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "dataset": "seldin",
+  "model": "tabpfn",
+  "seed": 42,
+  "objective": "validation_accuracy",
+  "candidate_rule": "all combinations of two unselected SNPs",
+  "stop": "first pair panel at least full validation accuracy minus 0.01; otherwise full fallback",
+  "tie": "lexicographic feature indices",
+  "xgboost": {
+    "n_estimators": 80,
+    "max_depth": 3,
+    "learning_rate": 0.08,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 1.0,
+    "objective": "multi:softprob",
+    "eval_metric": "mlogloss",
+    "tree_method": "hist",
+    "n_jobs": 1
+  },
+  "tabpfn": {
+    "version": "2.0.9",
+    "n_estimators": 1,
+    "device": "cpu",
+    "threads": 2,
+    "selection_context_rows": 256,
+    "final_context_rows": "all_development",
+    "backend": "FP32 CPU SDPA; exact fingerprint cache; duplicate query reuse with full expansion; near-tie reference fallback"
+  },
+  "input_sha256": {
+    "samples.csv": "d9c8aa01d603cb19b6473f2b961ed697ee8f06e8887e1cb44f0744c9f4f56462",
+    "seldin_dosage.csv": "834bdbfd4046e9d80da233a7f95405fa1a4422d0bb2076c33351d696f109cd8b"
+  },
+  "code_sha256": {
+    "experiment.py": "0970e4f6320074ea53ccf495bbf97f1e4cd250db84572556c8a765709600de00",
+    "greedy.py": "e6ef8a2bdfd3c524fd4e18cc13c0253654c6e3fb402b05a2cdd0a7af4dc116f2",
+    "common.py": "34377dc08092e584d58bf90463d32e92f11cf6b277061b87159e4781c25ca93a",
+    "fast_tabpfn.py": "c7c4c47017d9d64b02d74005f68ed76517c0b219e648533082de827725e4208e"
+  }
+}

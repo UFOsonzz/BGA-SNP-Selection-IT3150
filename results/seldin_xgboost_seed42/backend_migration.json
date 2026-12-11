@@ -1,0 +1,5 @@
+{
+  "old_code_sha256": "6bf6f2594a9e34ebd0b2390f5c1baa4dc74c8c6fe4f1cefa09525cd320896563",
+  "new_code_sha256": "4f2b38b76071a28c5d889d45819ba1a2f890134c4bbc39bb008e3cf07ac3f4aa",
+  "change": "Only TabPFN backend changes. XGBoost model, data, selection and predictions unchanged."
+}

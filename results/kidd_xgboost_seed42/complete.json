@@ -1,0 +1,11 @@
+{
+  "protocol": "exhaustive-pair-accuracy-v1",
+  "status": "completed",
+  "unique_validation_subsets": 6853,
+  "chosen_k": {
+    "greedy_pair": 10,
+    "greedy_single": 10,
+    "top_mi": 55,
+    "mrmr": 55
+  }
+}

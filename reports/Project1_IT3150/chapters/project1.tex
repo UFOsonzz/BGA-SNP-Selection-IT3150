@@ -1,0 +1,998 @@
+\chapter{Giới thiệu}
+\section{Động cơ lựa chọn SNP}
+Số lượng SNP ảnh hưởng trực tiếp đến quy mô của một panel di truyền. Giữ ít SNP hơn giúp giảm số marker cần định kiểu, đồng thời đặt ra yêu cầu giữ được thông tin phân biệt các nhóm quần thể. Trong một tập marker, nhiều SNP có thể cùng phản ánh một khác biệt về nguồn gốc. Chọn cả những SNP này sẽ làm panel lớn hơn trong khi chất lượng dự đoán chỉ tăng một phần nhỏ. Một SNP có sức phân biệt riêng lẻ vừa phải đôi khi lại hữu ích khi kết hợp với các SNP khác.
+
+Đồ án nghiên cứu suy luận nguồn gốc địa sinh học, hay biogeographical ancestry (BGA), thông qua bài toán phân loại năm nhóm tham chiếu AFR, AMR, EAS, EUR và SAS. Mỗi cá thể được biểu diễn bằng genotype tại các SNP; mô hình dự đoán nhãn superpopulation tương ứng. Phạm vi đánh giá tập trung vào khả năng phân biệt năm nhóm này.
+
+Thực nghiệm sử dụng hai tập marker Kidd-55 và Seldin-127 trên cùng một cohort. XGBoost và TabPFN được dùng để đánh giá khả năng dự đoán từ các panel có kích thước khác nhau. Mục tiêu xuyên suốt là giảm số SNP và đo mức suy giảm chất lượng so với khi dùng toàn bộ marker.
+
+\section{Mục tiêu và đại lượng cần tối ưu}
+Gọi $S$ là tập SNP được chọn và $K=|S|$ là số SNP trong panel. Trong mỗi outer fold, quy trình dùng ba inner folds để chọn SNP. Với accuracy trên thang từ 0 đến 1, độ hụt của panel so với XGBoost dùng toàn bộ SNP được tính bằng điểm phần trăm (pp):
+\begin{equation}
+\Delta_{\mathrm{inner}}(S)=100\big[A_{\mathrm{full,inner}}-A_{\mathrm{panel,inner}}(S)\big].
+\end{equation}
+Quy trình thêm hai SNP ở mỗi bước và dừng tại bước đầu tiên thỏa $\Delta_{\mathrm{inner}}(S)\leq\delta$. Thực nghiệm sử dụng hai ngưỡng $\delta=1$ pp và $\delta=0{,}5$ pp. Chẳng hạn, accuracy full bằng 96\% và accuracy panel bằng 95\% cho độ hụt 1 pp. Ngưỡng 0,5 pp đặt yêu cầu giữ chất lượng inner chặt hơn, nên thường cần một panel lớn hơn.
+
+Sau khi chọn xong SNP và K, mô hình được đánh giá trên outer test. Kết quả ngoài mẫu cho biết mức giảm accuracy và F1 thực tế của quy trình chọn panel. Các bảng kết quả đặt panel được chọn cạnh cả XGBoost full và TabPFN full để xem mức đánh đổi giữa số marker và chất lượng dự đoán.
+
+\section{Trực giác xét thông tin bổ sung}
+Giả sử SNP A và B đều tách khá rõ một nhóm ancestry khỏi phần còn lại. Nếu hai SNP mang tín hiệu gần nhau, panel A+B có thể kém hữu ích hơn A+C, trong đó C phân biệt được hai nhóm còn lẫn nhau. Cách xếp hạng từng SNP có xu hướng chọn A và B; cách đánh giá cả cặp tạo cơ hội cho A+C.
+
+Từ trực giác đó, đồ án xây dựng quy trình thêm từng cặp SNP vào panel. Trước hết, điểm thống kê được dùng để giữ lại một shortlist các cặp có triển vọng. Classifier sau đó đánh giá từng panel ứng viên bằng inner validation và chọn cặp có accuracy cao nhất. Hai bước này giúp giảm số lần fit. Chất lượng của shortlist và ảnh hưởng của các lựa chọn sớm được kiểm tra bằng thực nghiệm trên cùng số SNP, classifier và phép chia mẫu.
+
+\section{Các câu hỏi thực nghiệm}
+\begin{enumerate}[leftmargin=*]
+\item Ở cùng $K$, greedy cặp có tốt hơn Top MI, mRMR và greedy đơn không?
+\item Tăng shortlist có cải thiện accuracy và macro-F1 đủ để bù chi phí tìm kiếm không?
+\item Bổ sung tín hiệu tần số allele vào shortlist làm thay đổi panel và chất lượng dự báo như thế nào?
+\item Khi thay ngưỡng delta, đánh đổi giữa $K$, accuracy, F1 và mức hụt so với full biến đổi ra sao?
+\item Các SNP được chọn lặp lại có đặc điểm gì và mức đóng góp của chúng phụ thuộc panel như thế nào?
+\end{enumerate}
+
+
+\chapter{Tổng quan nghiên cứu}
+\section{Chọn marker cho suy luận ancestry}
+Các nghiên cứu về ancestry-informative markers thường cân bằng sức phân biệt của từng locus với mức trùng lặp giữa các marker. Nhóm phương pháp filter dùng MI hoặc các thống kê tần số allele để xếp hạng nhanh. mRMR bổ sung thành phần phạt dư thừa để tránh chọn nhiều SNP phản ánh cùng một tương phản quần thể. Nhóm wrapper đánh giá trực tiếp một subset bằng mô hình dự đoán, đổi lại cần nhiều lần fit hơn.
+
+Cai và cộng sự (2024), trong nghiên cứu về sàng lọc AISNP và các classifier cho BGA, kết hợp chọn marker bằng Random Forest với phân loại bằng XGBoost. Công trình này cho thấy hai bước chọn marker và xây dựng classifier cần được đánh giá cùng nhau. Heinzel và cộng sự (2025), trong nghiên cứu về học máy cho BGA, so sánh TabPFN với các công cụ suy luận ancestry. Các kết quả đó tạo động lực đưa TabPFN vào đối chứng trên cùng bộ marker và phép chia của đồ án. Chất lượng công bố trên dữ liệu khác được dùng để định hướng phương pháp; benchmark trong báo cáo được tính từ cohort thực nghiệm của đồ án.
+
+\section{XGBoost và TabPFN}
+XGBoost kết hợp nhiều cây quyết định để học quan hệ phi tuyến và tương tác giữa các SNP. Với ngân sách cây nhỏ, chi phí chấm một subset tương đối phù hợp cho wrapper. TabPFN sử dụng một mô hình được huấn luyện trước trên dữ liệu bảng tổng hợp. Khi áp dụng cho một bài toán, mô hình dùng các mẫu train cùng nhãn làm ngữ cảnh để dự đoán nhãn cho các mẫu mới. Công trình TabPFN v2 của Hollmann và cộng sự (2025) mở rộng cách tiếp cận này cho dữ liệu bảng nhỏ và vừa.
+
+Trong thực nghiệm, mỗi classifier tự tìm panel theo điểm inner của chính nó ở các đối chứng cùng K. Ở cấu hình thích nghi shortlist 1024, XGBoost thực hiện bước chọn; TabPFN full cung cấp thêm mốc tham chiếu về chất lượng trên hai tập marker đầy đủ.
+
+\section{Vấn đề được xem xét trong đồ án}
+Xếp hạng từng SNP dễ ưu tiên các marker mạnh nhưng trùng tín hiệu. Vét cạn cặp bằng classifier lại cần số lần đánh giá tăng nhanh. Shortlist giúp giảm chi phí nhưng có thể bỏ sót cặp hữu ích; greedy cũng nhạy với những lựa chọn ở đầu đường tìm kiếm. Đồ án kiểm tra một phương án kết hợp: chấm thông tin của cặp trên train, giữ một ngân sách ứng viên, rồi để inner CV quyết định bước thêm. Joint MI, phần thông tin tăng G, độ phủ AF và redundancy được đặt vào cùng quy trình để đánh giá bằng dữ liệu thực nghiệm.
+
+
+\chapter{Phương pháp đề xuất}
+\section{Thông tin của SNP và của cặp}
+Với genotype rời rạc $X$ và nhãn ancestry $Y$, mutual information là
+\begin{equation}
+I(X;Y)=\sum_{x,y:p(x,y)>0}p(x,y)\log\frac{p(x,y)}{p(x)p(y)}.
+\end{equation}
+Logarit tự nhiên cho đơn vị nat. Hai SNP a và b tạo tối đa chín tổ hợp genotype. Các tổ hợp được mã hóa bằng $3X_a+X_b$ khi tính joint MI; ở bước fit classifier, a và b được giữ thành hai cột dosage và được tính là hai SNP trong K.
+
+Joint MI $J(a,b)=I((X_a,X_b);Y)$ đo thông tin cả cặp về ancestry. Đại lượng
+\begin{equation}
+G(a,b)=J(a,b)-\max\{I(X_a;Y),I(X_b;Y)\}
+\end{equation}
+đo phần thông tin tăng lên khi ghép hai SNP so với SNP đơn có MI lớn hơn. Giá trị G cao gợi ý cặp có thể bổ sung tín hiệu về ancestry. Khả năng cải thiện dự đoán của cặp được kiểm tra tiếp bằng classifier.
+
+\section{Các đối chứng}
+Top MI xếp hạng từng SNP theo MI với nhãn và lấy K SNP đầu. mRMR vừa ưu tiên liên quan đến nhãn vừa trừ thông tin trùng với tập đã chọn. Greedy đơn thử lần lượt từng SNP còn lại bằng classifier, rồi thêm SNP có mean inner accuracy cao nhất. Greedy cặp thêm hai SNP một bước, từ 0 đến 2, 4, 6 và tiếp tục; nếu chỉ còn một SNP thì thêm singleton cuối.
+
+Ở lượt thử ban đầu, classifier chấm mọi cặp còn lại. Từ lần báo cáo 3, bước shortlist giữ tối đa L cặp ở mỗi bước để giảm chi phí. Mỗi classifier tìm panel riêng trên cùng thiết kế chia mẫu, qua đó đánh giá được ảnh hưởng của mô hình lên lựa chọn SNP.
+
+\section{Shortlist theo joint MI và redundancy}
+Với tập đã chọn $S$, độ dư thừa của cặp với S được định nghĩa
+\begin{equation}
+R(a,b;S)=\frac{1}{2|S|}\sum_{u\in\{a,b\}}\sum_{s\in S}I(X_u;X_s),
+\end{equation}
+và bằng 0 nếu S rỗng. Công thức sàng lọc cũ dùng $Q_{\text{cũ}}=J-R$. Điểm được tính trên từng inner train rồi lấy trung bình. L cặp điểm cao nhất đi vào tầng wrapper. Trong số đó, classifier chọn cặp có mean accuracy cao nhất trên ba inner validation. Các trường hợp hòa dùng thứ tự cột để bảo đảm tái lập.
+
+Ba ngân sách shortlist được sử dụng là L=128, 256 và 1024 cặp ứng viên mỗi bước. Sau bước wrapper, cặp thắng thêm hai SNP vào panel và K tăng hai đơn vị. Mỗi subset ứng viên cần ba lượt fit inner. Cache lưu điểm của subset để tái sử dụng khi dữ liệu, split, classifier và cấu hình trùng nhau.
+
+\section{Tín hiệu bổ sung từ tần số allele}
+Cho $p_{ju}$ là tần số ALT của SNP j trong ancestry u của inner train. Độ chênh giữa hai ancestry u,v tại j là $d_j(u,v)=(p_{ju}-p_{jv})^2$. Năm nhóm tạo mười cặp ancestry. Với panel T, định nghĩa
+\begin{equation}
+D(T)=\frac{1}{10}\sum_{u<v}\max_{j\in T}d_j(u,v),\qquad D(\varnothing)=0.
+\end{equation}
+Một panel có độ phủ tốt khi tồn tại SNP phân biệt được nhiều cặp ancestry. Tín hiệu bổ sung của hai SNP a,b so với thêm riêng SNP tốt hơn là
+\begin{equation}
+C_{\mathrm{AF}}(a,b\mid S)=D(S\cup\{a,b\})-\max\{D(S\cup\{a\}),D(S\cup\{b\})\}.
+\end{equation}
+Nếu a đã bao phủ gần hết những cặp ancestry mà b giúp phân biệt, phần thưởng của cả cặp nhỏ. Khi a và b phân biệt tốt những cặp ancestry khác nhau, $C_{\mathrm{AF}}$ có thể dương. Thành phần này ưu tiên các cặp mở rộng độ phủ của panel trong bước shortlist.
+
+Công thức mới kết hợp bốn thành phần:
+\begin{equation}
+Q_{\text{mới}}=\widetilde J+\widetilde G+\widetilde C_{\mathrm{AF}}-\widetilde R.
+\end{equation}
+Mỗi thành phần được min--max về thang 0--1 trên mọi cặp còn lại, riêng cho từng inner train và từng bước. Thành phần hằng được đưa về 0. Các trọng số được cố định bằng 1. Sau khi lấy mean qua ba inner train, giữ tối đa 1024 cặp và dùng accuracy inner để chọn cặp thắng như công thức cũ.
+
+Khi số cặp còn lại nằm trong ngân sách L, toàn bộ các cặp được đưa vào wrapper. Hai đường tìm kiếm có cùng S lúc này sẽ thử cùng ứng viên và chọn cùng cặp thắng. Vì thế, ảnh hưởng của công thức shortlist tập trung ở các bước có số cặp vượt ngân sách.
+
+\section{Classifier và điều kiện dừng}
+XGBoost dùng 80 cây, max depth 3, learning rate 0,08, histogram method, subsample và colsample bằng 1, reg lambda bằng 1. Mỗi candidate/fold được fit từ đầu, cố định random seed và một thread mỗi classifier. Bốn worker có thể chấm bốn subset khác nhau song song.
+
+Các lượt Kaggle dùng XGBoost 3.0.5, scikit-learn 1.6.1, NumPy 2.1.3 và pandas 2.3.3. Phiên bản scorer, cấu hình split và hash dữ liệu được giữ cùng kết quả; cache chỉ tái sử dụng khi các điều kiện này trùng nhau. Môi trường xuất tài liệu được tách khỏi môi trường chấm mô hình.
+
+TabPFN dùng phiên bản 2.0.9, một estimator, low-memory mode và toàn bộ mẫu train làm context trong các thí nghiệm nested CV. Mô hình sử dụng trọng số pretrained cố định; lời gọi fit chuẩn bị dữ liệu ngữ cảnh để dự đoán cho các mẫu test.
+
+Với mỗi fold, XGBoost full được chấm trên cùng inner CV trước khi chọn K. Quy trình dừng ở bước đầu có độ hụt inner tối đa $\delta$ pp. Với shortlist 1024, K có thể tăng qua 20 và đạt đến toàn bộ SNP. Tỷ lệ marker được loại bỏ bằng $1-K/K_{\mathrm{full}}$.
+
+\section{Các chỉ số chất lượng}
+Với từng lớp c, precision là tỷ lệ đúng trong số người được dự đoán thuộc c; recall là tỷ lệ được nhận ra trong số người thật sự thuộc c:
+\begin{align}
+P_c&=\frac{TP_c}{TP_c+FP_c},& R_c&=\frac{TP_c}{TP_c+FN_c},& F1_c&=\frac{2P_cR_c}{P_c+R_c}.
+\end{align}
+Macro-P, macro-R và macro-F1 được tính bằng trung bình của từng chỉ số qua năm lớp. Macro-recall tương ứng với balanced accuracy. Weighted-F1 lấy trọng số theo số cá thể của mỗi lớp. Trường hợp mẫu số bằng 0 được quy ước cho giá trị 0. Accuracy được dùng để chọn cặp; F1 và recall theo lớp giúp theo dõi những nhóm còn khó phân biệt.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/pipeline.png}
+\caption{Các bước xử lý, chọn SNP và đánh giá của toàn bộ hệ thống.}
+\end{figure}\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/greedy_loop.png}
+\caption{Đường tìm kiếm greedy theo cặp và điều kiện dừng inner.}
+\end{figure}
+
+\chapter{Thực nghiệm và triển khai}
+\section{Cohort và các tập marker}
+Dữ liệu sử dụng trong đồ án được lấy từ snapshot của project, gồm 2.504 cá thể, 26 population và 192 SNP trong tập marker ban đầu \cite{snapshot}. Hai panel Kidd và Seldin được tách theo danh sách marker trong nguồn dữ liệu. Kidd có đủ 55 SNP. Panel Seldin danh nghĩa có 128 SNP nhưng ma trận khả dụng thiếu rs10954737, nên thực nghiệm sử dụng 127 SNP.
+
+Hai panel có cùng danh sách cá thể và nhãn. Thực nghiệm giữ 127 SNP Seldin có genotype trong snapshot. Dữ liệu được cố định theo commit \texttt{cd84b3e2}; các tệp nguồn, định nghĩa panel, ánh xạ tọa độ và bảng sau chuẩn hóa được lưu để đối chiếu từng cột.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Phân bố 2.504 cá thể trong cohort dùng chung cho hai panel.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrr}
+\toprule
+Ancestry & Số cá thể & Tỷ lệ (\%) \\
+\midrule
+AFR & 661 & 26.40 \\
+AMR & 347 & 13.86 \\
+EAS & 504 & 20.13 \\
+EUR & 503 & 20.09 \\
+SAS & 489 & 19.53 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+\section{Tiền xử lý trong từng tập train}
+Snapshot có sample ID duy nhất cho từng cá thể và đầy đủ dosage ở cả hai panel. Bước QC giữ các SNP có missing rate tối đa 5\%, minor allele frequency tối thiểu 1\% và phương sai dương. Các điều kiện được tính trên train của từng inner fold, sau đó lấy giao các mask để tạo tập cột dùng chung. Quy trình điền thiếu bằng mode cũng được fit trên train và áp dụng cho validation tương ứng.
+
+Classifier nhận ma trận dosage làm đầu vào. Population phục vụ phân tầng phép chia và superpopulation cung cấp nhãn dự đoán. Các SNP tương quan được giữ để đánh giá trực tiếp mức dư thừa và tính bổ sung trong quá trình chọn panel. Bước QC áp dụng các điều kiện về missing, MAF và phương sai nêu trên.
+
+\section{Cách chia dữ liệu và đánh giá mô hình}
+Các thí nghiệm thăm dò sử dụng một phép chia train/validation/test cố định. Từ lần báo cáo 3, thực nghiệm dùng 5 outer folds và 3 inner folds. Mỗi outer fold giữ 500--501 người làm test, phần development gồm 2.003--2.004 người. Ba inner folds được tạo trong development và cung cấp dữ liệu để tính MI, redundancy, tần số allele, shortlist, đường greedy và K. Outer test được giữ riêng đến bước đánh giá cuối.
+
+Lần báo cáo 3 sử dụng ba seed 42, 2024, 2026. Từ lần báo cáo 4, hai seed 7 và 12345 được bổ sung, tạo 25 outer folds cho mỗi cấu hình. Với một seed, ghép năm outer folds tạo đúng 2.504 dự đoán out-of-fold (OOF), mỗi người có một dự đoán. Cùng split được giữ giữa các cấu hình cần so sánh.
+
+Sau khi chọn xong panel, imputer và classifier được fit trên toàn bộ development rồi dự đoán outer test. Mỗi fold có thể chọn một danh sách SNP và một giá trị K khác nhau. Báo cáo lưu danh sách cụ thể theo fold, đồng thời dùng K trung bình để mô tả kích thước panel của cả quy trình.
+
+\section{Cách tổng hợp và giới hạn thống kê}
+Với mỗi seed, dự đoán của năm outer folds được ghép thành một bảng OOF gồm 2.504 cá thể. Accuracy, precision, recall và F1 được tính trên bảng này, sau đó lấy trung bình và độ lệch chuẩn mẫu qua các seed. Cách tính giữ đúng số lượng mẫu và cấu trúc nhầm lẫn giữa các lớp khi tổng hợp macro-F1.
+
+Các seed dùng chung cohort và các tập train giữa outer folds có phần giao nhau. Vì vậy, độ lệch chuẩn trong báo cáo mô tả mức biến thiên theo phép chia. Khi so hai cấu hình, các kết quả được ghép theo cùng seed; độ lớn chênh lệch, số seed tăng và phân bố K được trình bày cùng nhau để xem mức nhất quán của kết quả.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/nested_cv.png}
+\caption{Thiết kế nested cross-validation và vị trí của các tập train, validation, test.}
+\end{figure}
+
+\section{Môi trường, công cụ và cấu hình mô hình}
+Mã nguồn viết bằng Python; dữ liệu và kết quả được lưu bằng CSV, JSON cùng các manifest SHA-256. XGBoost ở các thí nghiệm nested CV dùng 80 cây, max depth 3, learning rate 0,08, subsample 1, colsample 1, regularization lambda 1 và tree method hist. TabPFN dùng phiên bản 2.0.9, một estimator, low-memory và toàn bộ mẫu train trong ngữ cảnh. Các job được phân chia theo dataset và seed trên Kaggle; cấu hình, split, panel và dự đoán được giữ cùng kết quả.
+
+Môi trường chấm điểm của thí nghiệm shortlist 1024 được cố định ở XGBoost 3.0.5, scikit-learn 1.6.1, NumPy 2.1.3 và pandas 2.3.3. Môi trường tổng hợp đọc các bảng kết quả, tính lại chỉ số, vẽ hình và xuất tài liệu. Cách tổ chức này cho phép kiểm tra số liệu trực tiếp từ dự đoán và cấu hình lưu cùng kết quả.
+
+\section{Kịch bản thực nghiệm}
+Các kịch bản gồm: thăm dò trên một phép chia; so Top MI, mRMR, greedy đơn và greedy cặp ở cùng K; so shortlist 128 với 256; so hai công thức shortlist 1024 bằng XGBoost; chọn K thích nghi với delta inner 1 và 0,5 pp; phân tích marker và thay đổi dự đoán trên các đường chọn. Ba seed được dùng ở đối chứng ban đầu, năm seed ở những so sánh shortlist và ngưỡng dừng. Mỗi cấu hình luôn ghi kèm cohort, classifier và giao thức để phân biệt các phép đo.
+
+\section{Tổ chức và kiểm tra chương trình}
+Mã nguồn gồm phần chuẩn hóa dữ liệu, bộ máy chia fold và chấm subset, các runner thực nghiệm, phần tổng hợp số liệu và phần xuất báo cáo. Bộ dữ liệu đã chuẩn hóa, bảng benchmark, danh sách panel và dự đoán OOF được lưu để đối chiếu. README mô tả cách cài môi trường và các lệnh chạy. Lệnh kiểm tra xác nhận thứ tự sample, miền dosage, độ phủ OOF và tính nhất quán của các kết quả; lệnh phân tích tạo thống kê SNP, gain và biểu đồ từ những file có sẵn.
+
+
+\chapter{Kết quả và đánh giá}
+
+\section{Đối chứng chọn đặc trưng và ngân sách tìm kiếm}
+
+\subsection{Thử nghiệm thăm dò}
+
+Bảng sau tách các cấu hình theo số mẫu và số cây. K được chọn trên validation, còn accuracy trong bảng là test sau refit.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kết quả test của các cấu hình thăm dò; số mẫu và số cây được ghi theo từng lượt.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & Số người & K & Acc panel (\%) & F1 panel (\%) & Acc full (\%) \\
+\midrule
+Kidd /80 cây & 2.504 & 10 & 93.41 & 92.03 & 97.01 \\
+Kidd-55/40 cây & 1.200 & 8 & 89.20 & 87.45 & 94.40 \\
+Seldin-127/40 cây & 1.200 & 6 & 75.20 & 70.99 & 88.00 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Ở cấu hình 40 cây, Kidd chọn 8 SNP và đạt test accuracy 89,2%; Seldin chọn 6 SNP với 75,2%. Dù panel đạt ngưỡng dừng trên validation, chất lượng trên test giảm rõ so với full. Kết quả này dẫn đến bước đánh giá lặp qua nhiều phép chia để xem khả năng chọn panel ổn định đến đâu.
+
+\subsection{So sánh phương pháp ở cùng K}
+
+\begin{table}[H]
+\centering
+\small
+\caption{K=10; accuracy và macro-F1 (\%) là mean OOF của ba seed 42,2024,2026.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Dữ liệu/mô hình & Top MI & mRMR & Greedy đơn & Greedy cặp & F1 cặp \\
+\midrule
+Kidd-55/XGBoost & 90.15 & 91.56 & 93.09 & 93.12 & 91.60 \\
+Kidd-55/TabPFN & 90.43 & 91.72 & 93.82 & 93.29 & 91.82 \\
+Seldin-127/XGBoost & 75.88 & 83.23 & 85.80 & 85.92 & 83.44 \\
+Seldin-127/TabPFN & 76.44 & 83.93 & 87.13 & 86.51 & 84.26 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{K=20; accuracy và macro-F1 (\%) là mean OOF của ba seed 42,2024,2026.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Dữ liệu/mô hình & Top MI & mRMR & Greedy đơn & Greedy cặp & F1 cặp \\
+\midrule
+Kidd-55/XGBoost & 91.69 & 94.16 & 94.69 & 94.93 & 93.73 \\
+Kidd-55/TabPFN & 92.17 & 94.49 & 96.15 & 95.70 & 94.77 \\
+Seldin-127/XGBoost & 84.97 & 87.46 & 89.12 & 89.04 & 87.07 \\
+Seldin-127/TabPFN & 86.04 & 88.56 & 91.89 & 90.83 & 89.27 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Chênh lệch giữa greedy cặp và greedy đơn thay đổi theo classifier và K. Ở một số cấu hình, cách chọn cặp đem lại accuracy cao hơn; ở những cấu hình khác, kết quả thấp hơn hoặc gần tương đương. Điều này cho thấy hiệu quả của việc xét cặp phụ thuộc cả đường chọn và cách mô hình khai thác các SNP trong panel.
+
+\subsection{Tăng ngân sách shortlist}
+
+\begin{table}[H]
+\centering
+\small
+\caption{K=20 cố định; metric (\%) tổng hợp từ năm điểm OOF theo seed.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & Shortlist & Acc mean ±SD & P & R & F1 \\
+\midrule
+Kidd-55/XGBoost & 128 & 94.880 ± 0.279 & 94.21 & 93.42 & 93.674 \\
+Kidd-55/XGBoost & 256 & 95.096 ± 0.219 & 94.60 & 93.70 & 93.985 \\
+Kidd-55/TabPFN & 128 & 95.535 ± 0.345 & 94.77 & 94.42 & 94.555 \\
+Kidd-55/TabPFN & 256 & 95.911 ± 0.279 & 95.22 & 94.92 & 95.038 \\
+Seldin-127/XGBoost & 128 & 89.401 ± 0.795 & 88.50 & 87.20 & 87.503 \\
+Seldin-127/XGBoost & 256 & 89.505 ± 0.095 & 88.52 & 87.36 & 87.644 \\
+Seldin-127/TabPFN & 128 & 90.919 ± 0.411 & 89.77 & 89.22 & 89.403 \\
+Seldin-127/TabPFN & 256 & 91.214 ± 0.213 & 90.17 & 89.52 & 89.728 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Shortlist 256 trừ 128, ghép theo cùng seed và K=20.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrr}
+\toprule
+Cấu hình & Delta Acc (pp) & Delta F1 (pp) & Seed tăng Acc \\
+\midrule
+Kidd-55/TabPFN & +0.375 & +0.482 & 5/5 \\
+Kidd-55/XGBoost & +0.216 & +0.312 & 4/5 \\
+Seldin-127/TabPFN & +0.296 & +0.325 & 4/5 \\
+Seldin-127/XGBoost & +0.104 & +0.140 & 2/5 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/accuracy_vs_single_by_K.png}
+\caption{Accuracy theo K của greedy đơn, pair 128 và pair 256; cùng ngân sách SNP trong từng phép so.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Greedy cặp so greedy đơn tại K=20; đơn vị chênh lệch là pp.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrr}
+\toprule
+Cấu hình & Acc pair 256 −đơn & F1 pair 256 −đơn & Seed tăng Acc \\
+\midrule
+Kidd-55/TabPFN & -0.032 & -0.076 & 2/5 \\
+Kidd-55/XGBoost & +0.367 & +0.452 & 5/5 \\
+Seldin-127/TabPFN & -0.463 & -0.706 & 0/5 \\
+Seldin-127/XGBoost & +0.535 & +0.442 & 5/5 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Với shortlist 256, greedy cặp đạt accuracy trung bình cao hơn greedy đơn ở hai cấu hình XGBoost. Hai cấu hình TabPFN có chênh lệch âm. Tăng ngân sách vì thế đem lại lợi ích rõ hơn cho XGBoost trong phép so này. Ảnh hưởng của classifier và đường tìm kiếm cần được xem cùng nhau khi lựa chọn phương án cho từng bộ marker.
+
+
+
+\section{Chọn K thích nghi và các mốc full}
+
+\subsection{Kết quả so với full}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Panel thích nghi ở delta inner 1 pp và hai mốc full; metric (\%), năm seed.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & K mean & Acc mean ±SD & P & R & F1 \\
+\midrule
+Kidd-55/Công thức cũ & 13.60 & 94.441 ± 0.442 & 93.83 & 92.90 & 93.177 \\
+Kidd-55/Công thức mới & 13.52 & 94.441 ± 0.442 & 93.83 & 92.91 & 93.184 \\
+Kidd-55/XGBoost full & 55.00 & 96.222 ± 0.175 & 95.91 & 95.06 & 95.344 \\
+Kidd-55/TabPFN full & 55.00 & 97.444 ± 0.204 & 97.02 & 96.86 & 96.926 \\
+Seldin-127/Công thức cũ & 33.60 & 91.142 ± 0.538 & 90.46 & 89.29 & 89.605 \\
+Seldin-127/Công thức mới & 33.84 & 91.142 ± 0.216 & 90.49 & 89.15 & 89.467 \\
+Seldin-127/XGBoost full & 127.00 & 94.593 ± 0.227 & 94.63 & 93.16 & 93.587 \\
+Seldin-127/TabPFN full & 127.00 & 97.053 ± 0.693 & 96.68 & 96.39 & 96.509 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Tại ngưỡng 1 pp, hai công thức cùng đạt accuracy trung bình 94,441% trên Kidd và 91,142% trên Seldin. Macro-F1 của công thức mới gần bằng công thức cũ ở Kidd và giảm nhẹ ở Seldin. Khác biệt giữa hai cách sàng lọc thể hiện chủ yếu ở danh sách SNP và đường chọn; chất lượng dự đoán trung bình khá gần nhau.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kidd-55: accuracy/macro-F1 (\%) theo từng lần OOF.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Seed & Cũ Acc/F1 & Mới Acc/F1 & XGB full & TabPFN full \\
+\midrule
+42 & 95.09 / 93.98 & 95.09 / 93.98 & 96.41 / 95.57 & 97.28 / 96.71 \\
+2024 & 94.09 / 92.72 & 94.09 / 92.72 & 96.17 / 95.28 & 97.36 / 96.85 \\
+2026 & 94.57 / 93.29 & 94.57 / 93.32 & 95.97 / 95.00 & 97.76 / 97.30 \\
+7 & 93.97 / 92.56 & 93.97 / 92.56 & 96.37 / 95.53 & 97.52 / 97.02 \\
+12345 & 94.49 / 93.34 & 94.49 / 93.34 & 96.21 / 95.33 & 97.28 / 96.75 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Seldin-127: accuracy/macro-F1 (\%) theo từng lần OOF.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Seed & Cũ Acc/F1 & Mới Acc/F1 & XGB full & TabPFN full \\
+\midrule
+42 & 91.37 / 89.89 & 91.37 / 89.73 & 94.85 / 93.90 & 96.73 / 96.12 \\
+2024 & 90.69 / 88.95 & 91.13 / 89.56 & 94.45 / 93.42 & 96.65 / 96.00 \\
+2026 & 91.09 / 89.49 & 91.29 / 89.66 & 94.33 / 93.25 & 98.28 / 97.96 \\
+7 & 90.62 / 89.04 & 90.81 / 89.00 & 94.53 / 93.50 & 96.73 / 96.11 \\
+12345 & 91.93 / 90.65 & 91.09 / 89.38 & 94.81 / 93.86 & 96.88 / 96.36 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\subsection{Số SNP được chọn và chênh lệch accuracy so với full}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mức nén và chênh lệch accuracy outer so với full, đơn vị pp.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & K median [range] & Loại SNP (\%) & XGB −panel & TabPFN −panel & Outer ≤1 pp \\
+\midrule
+Kidd-55/Công thức mới & 14 [12–16] & 75.4 & 1.781 & 3.003 & 7/25 \\
+Kidd-55/Công thức cũ & 14 [12–16] & 75.3 & 1.781 & 3.003 & 7/25 \\
+Seldin-127/Công thức mới & 32 [28–50] & 73.4 & 3.450 & 5.911 & 1/25 \\
+Seldin-127/Công thức cũ & 34 [24–52] & 73.5 & 3.450 & 5.911 & 0/25 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Tất cả đường chọn đạt độ hụt inner tối đa 1 pp. Trên OOF, panel hụt XGBoost full khoảng 1,781 pp ở Kidd và 3,450 pp ở Seldin. Khoảng cách ngoài mẫu lớn hơn mức dùng để dừng trên inner. Số liệu này cho thấy cần xem cả kết quả lựa chọn trên validation và chất lượng dự đoán sau khi panel được khóa.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/accuracy_K_full.png}
+\caption{Accuracy OOF theo K; chỉ nối các K có đủ 25 folds ở cả hai công thức. Vùng mờ là SD qua năm seed.}
+\end{figure}
+
+\subsection{So ngân sách shortlist ở cùng K}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/shortlist_K10.png}
+\caption{XGBoost tại K=10: shortlist 128,256,1024 công thức cũ và 1024 công thức mới. Số trên cột là mean, thanh sai số là SD qua năm seed.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/shortlist_K20.png}
+\caption{Seldin tại K=20. Phép so dùng các cấu hình có đủ kết quả ở cùng K trong 25 folds.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{So cùng K để tách ảnh hưởng ngân sách ứng viên khỏi kích thước panel.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & K & Shortlist & Công thức & Acc (\%) & F1 (\%) \\
+\midrule
+Kidd-55 & 10 & 128 & Cũ & 92.883 & 91.333 \\
+Kidd-55 & 10 & 256 & Cũ & 93.195 & 91.710 \\
+Kidd-55 & 10 & 1024 & Mới & 93.458 & 92.026 \\
+Kidd-55 & 10 & 1024 & Cũ & 93.427 & 91.979 \\
+Seldin-127 & 10 & 128 & Cũ & 85.950 & 83.521 \\
+Seldin-127 & 10 & 256 & Cũ & 86.022 & 83.602 \\
+Seldin-127 & 10 & 1024 & Mới & 86.214 & 83.887 \\
+Seldin-127 & 10 & 1024 & Cũ & 86.486 & 84.191 \\
+Seldin-127 & 20 & 128 & Cũ & 89.401 & 87.503 \\
+Seldin-127 & 20 & 256 & Cũ & 89.505 & 87.644 \\
+Seldin-127 & 20 & 1024 & Mới & 89.657 & 87.783 \\
+Seldin-127 & 20 & 1024 & Cũ & 89.513 & 87.709 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Ở Kidd/K=10, tăng shortlist cũ từ 128 lên 1024 nâng accuracy trung bình từ 92,883% lên 93,427%; công thức mới đạt 93,458%. Trên Seldin, công thức mới thấp hơn công thức cũ 1024 ở K=10 và cao hơn một lượng nhỏ ở K=20. Lợi ích của công thức thay đổi theo kích thước panel, nên các mốc K được trình bày cùng nhau để theo dõi diễn biến này.
+
+\subsection{Lỗi theo ancestry và các chỉ số bổ sung}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/class_f1.png}
+\caption{F1 từng ancestry (\%) của panel thích nghi và hai mốc full, mean OOF qua năm seed.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các chỉ số bổ sung; MCC và kappa giữ thang giá trị gốc.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrr}
+\toprule
+Cấu hình & Weighted-F1 (\%) & MCC & Kappa \\
+\midrule
+Kidd-55/Công thức mới & 94.289 & 0.9302 & 0.9297 \\
+Kidd-55/Công thức cũ & 94.287 & 0.9302 & 0.9297 \\
+Kidd-55/TabPFN full & 97.433 & 0.9678 & 0.9677 \\
+Kidd-55/XGBoost full & 96.126 & 0.9526 & 0.9522 \\
+Seldin-127/Công thức mới & 90.939 & 0.8889 & 0.8879 \\
+Seldin-127/Công thức cũ & 90.996 & 0.8887 & 0.8879 \\
+Seldin-127/TabPFN full & 97.033 & 0.9629 & 0.9628 \\
+Seldin-127/XGBoost full & 94.491 & 0.9324 & 0.9316 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Recall theo ancestry cho biết nhóm nào còn dễ bị bỏ sót khi giảm K. Macro-F1 và macro-recall đặt trọng số bằng nhau cho năm nhóm; weighted-F1 tính theo số cá thể của từng nhóm. Đọc các chỉ số này cùng accuracy giúp nhận ra trường hợp một panel dự đoán tốt trên tổng thể nhưng còn yếu ở một nhóm cụ thể.
+
+\subsection{Chi phí tính toán}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hai công thức dùng chung cache; một score mới tương ứng ba inner fits.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrr}
+\toprule
+Panel & Score nhập & Score mới & Inner fits mới \\
+\midrule
+Kidd-55 & 107,487 & 165,612 & 496,836 \\
+Seldin-127 & 139,442 & 772,320 & 2,316,960 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Hai công thức cần 937.932 subset score ngoài cache, tương ứng 2.813.796 lượt fit inner. Cache và checkpoint giúp tái sử dụng công việc giữa các lượt thực thi. Do thời gian ghi nhận phụ thuộc lượng kết quả có sẵn trong cache, báo cáo dùng số score và số lượt fit để mô tả chi phí tìm kiếm.
+
+
+
+\section{Ngưỡng dừng và phân tích marker}
+
+\subsection{So sánh hai ngưỡng 1 pp và 0,5 pp}
+
+Hai ngưỡng dừng được đánh giá trên cùng dữ liệu, classifier và phép chia. Mỗi đường greedy dừng ở panel đầu tiên đạt yêu cầu inner so với XGBoost full. Dự đoán outer của các panel được ghép theo seed để tính accuracy và macro-F1 trong bảng sau.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kết quả ngoài mẫu tại hai ngưỡng dừng; mỗi hàng gồm 25 folds và năm seed.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Cấu hình & Delta inner (pp) & K mean & Acc OOF mean ±SD & Macro-F1 (\%) \\
+\midrule
+Kidd-55/Công thức mới & 0.5 & 16.00 & 94.832 ± 0.227 & 93.660 \\
+Kidd-55/Công thức mới & 1 & 13.52 & 94.441 ± 0.442 & 93.184 \\
+Kidd-55/Công thức cũ & 0.5 & 16.08 & 94.848 ± 0.224 & 93.677 \\
+Kidd-55/Công thức cũ & 1 & 13.60 & 94.441 ± 0.442 & 93.177 \\
+Seldin-127/Công thức mới & 0.5 & 41.44 & 91.717 ± 0.526 & 90.177 \\
+Seldin-127/Công thức mới & 1 & 33.84 & 91.142 ± 0.216 & 89.467 \\
+Seldin-127/Công thức cũ & 0.5 & 42.08 & 91.621 ± 0.674 & 90.162 \\
+Seldin-127/Công thức cũ & 1 & 33.60 & 91.142 ± 0.538 & 89.605 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Kidd-55, công thức mới: giảm ngưỡng từ 1 xuống 0,5 pp làm K trung bình đổi từ 13.52 lên 16.00; accuracy OOF từ 94.441\% sang 94.832\%, macro-F1 từ 93.184\% sang 93.660\%.
+
+Seldin-127, công thức mới: giảm ngưỡng từ 1 xuống 0,5 pp làm K trung bình đổi từ 33.84 lên 41.44; accuracy OOF từ 91.142\% sang 91.717\%, macro-F1 từ 89.467\% sang 90.177\%.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/thresholds_experiments.png}
+\caption{Accuracy và K ở ngưỡng inner 1 pp và 0,5 pp; mỗi điểm là trung bình OOF của năm seed.}
+\end{figure}
+
+\subsection{Chất lượng tại ngưỡng 0,5 pp và khoảng cách tới full}
+
+Ở ngưỡng 0,5 pp, mỗi công thức chọn SNP đến khi đạt yêu cầu accuracy inner. Bảng dưới tổng hợp K của 25 panel và các chỉ số dự đoán OOF qua năm seed. Hai mốc full sử dụng cùng split, giúp đối chiếu lượng marker giữ lại với chất lượng dự đoán ngoài mẫu.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ngưỡng inner 0,5 pp và hai mốc full; các chỉ số dự đoán dùng đơn vị\%. Macro-R cũng là balanced accuracy.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & K mean & Acc mean ±SD & Macro-P & Macro-R & Macro-F1 \\
+\midrule
+Kidd-55/Công thức mới & 16.00 & 94.832 ± 0.227 & 94.341 & 93.368 & 93.660 \\
+Kidd-55/Công thức cũ & 16.08 & 94.848 ± 0.224 & 94.364 & 93.382 & 93.677 \\
+Kidd-55/TabPFN full & 55.00 & 97.444 ± 0.204 & 97.018 & 96.856 & 96.926 \\
+Kidd-55/XGBoost full & 55.00 & 96.222 ± 0.175 & 95.915 & 95.056 & 95.344 \\
+Seldin-127/Công thức mới & 41.44 & 91.717 ± 0.526 & 91.077 & 89.870 & 90.177 \\
+Seldin-127/Công thức cũ & 42.08 & 91.621 ± 0.674 & 91.026 & 89.828 & 90.162 \\
+Seldin-127/TabPFN full & 127.00 & 97.053 ± 0.693 & 96.678 & 96.390 & 96.509 \\
+Seldin-127/XGBoost full & 127.00 & 94.593 ± 0.227 & 94.626 & 93.158 & 93.587 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kích thước panel và chênh lệch accuracy tại ngưỡng 0,5 pp. Ba cột chênh lệch dùng pp; các mức chênh trên tập kiểm tra được tính từ accuracy OOF trung bình.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Cấu hình & K min–max & Loại SNP (\%) & Max delta inner & XGB −panel & TabPFN −panel \\
+\midrule
+Kidd-55/Công thức mới & 12–20 & 70.9 & 0.499 & 1.390 & 2.612 \\
+Kidd-55/Công thức cũ & 12–20 & 70.8 & 0.499 & 1.374 & 2.596 \\
+Seldin-127/Công thức mới & 30–54 & 67.4 & 0.499 & 2.875 & 5.335 \\
+Seldin-127/Công thức cũ & 30–74 & 66.9 & 0.500 & 2.971 & 5.431 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/threshold_full_comparison.png}
+\caption{Panel thích nghi so với full. Thanh sai số là SD OOF qua năm seed; trục tung được thu hẹp để đọc chênh lệch.}
+\end{figure}
+
+Kidd-55 với công thức mới dùng trung bình 16.00 SNP, loại 70.9\% marker; accuracy đạt 94.832\% và macro-F1 đạt 93.660\%. Khoảng cách accuracy tới XGBoost full là 1.390 pp, tới TabPFN full là 2.612 pp. Mức hụt ngoài mẫu vì vậy vẫn lớn hơn ngưỡng 0,5 pp dùng trong lựa chọn.
+
+Seldin-127 với công thức mới dùng trung bình 41.44 SNP, loại 67.4\% marker; accuracy đạt 91.717\% và macro-F1 đạt 90.177\%. Khoảng cách accuracy tới XGBoost full là 2.875 pp, tới TabPFN full là 5.335 pp. Mức hụt ngoài mẫu vì vậy vẫn lớn hơn ngưỡng 0,5 pp dùng trong lựa chọn.
+
+\subsection{Kết quả từng seed và so sánh ghép cặp}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kidd-55: kết quả OOF từng seed tại delta inner 0,5 pp.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Seed & K cũ TB & K mới TB & Cũ Acc/F1 (\%) & Mới Acc/F1 (\%) \\
+\midrule
+42 & 16.8 & 16.8 & 95.208 / 94.123 & 95.208 / 94.123 \\
+2024 & 16.0 & 16.0 & 94.728 / 93.492 & 94.728 / 93.492 \\
+2026 & 17.6 & 17.2 & 94.848 / 93.625 & 94.768 / 93.541 \\
+7 & 14.4 & 14.4 & 94.609 / 93.362 & 94.609 / 93.362 \\
+12345 & 15.6 & 15.6 & 94.848 / 93.782 & 94.848 / 93.782 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Seldin-127: kết quả OOF từng seed tại delta inner 0,5 pp.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Seed & K cũ TB & K mới TB & Cũ Acc/F1 (\%) & Mới Acc/F1 (\%) \\
+\midrule
+42 & 40.4 & 44.8 & 91.374 / 89.818 & 92.612 / 91.282 \\
+2024 & 35.6 & 38.0 & 91.054 / 89.330 & 91.613 / 90.163 \\
+2026 & 43.2 & 39.2 & 91.933 / 90.501 & 91.334 / 89.628 \\
+7 & 49.6 & 41.2 & 91.094 / 89.665 & 91.334 / 89.648 \\
+12345 & 41.6 & 44.0 & 92.652 / 91.495 & 91.693 / 90.162 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Chênh lệch ghép theo cùng seed; giá trị dương ủng hộ vế trái. Seed hòa không tính là tăng.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Panel & Phép so & Delta K & Delta Acc (pp) & Delta F1 (pp) & Seed tăng Acc & Seed tăng F1 \\
+\midrule
+Kidd-55 & Mới: 0,5 − 1 pp & +2.48 & +0.391 & +0.477 & 5/5 & 5/5 \\
+Kidd-55 & Mới − cũ tại 0,5 pp & -0.08 & -0.016 & -0.017 & 0/5 & 0/5 \\
+Kidd-55 & Cũ: 0,5 − 1 pp & +2.48 & +0.407 & +0.500 & 5/5 & 5/5 \\
+Seldin-127 & Mới: 0,5 − 1 pp & +7.60 & +0.575 & +0.709 & 5/5 & 4/5 \\
+Seldin-127 & Mới − cũ tại 0,5 pp & -0.64 & +0.096 & +0.015 & 3/5 & 2/5 \\
+Seldin-127 & Cũ: 0,5 − 1 pp & +8.48 & +0.479 & +0.557 & 4/5 & 4/5 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Khi giảm delta từ 1 pp xuống 0,5 pp, cả hai bộ marker đều có K trung bình lớn hơn và accuracy, macro-F1 trung bình cao hơn. Riêng phép so công thức mới với công thức cũ tại 0,5 pp cho kết quả khá sát nhau. Trên Kidd, hai công thức hòa accuracy ở bốn seed và công thức mới thấp hơn ở một seed. Trên Seldin, công thức mới tăng accuracy ở ba seed, tăng F1 ở hai seed. Mức tăng trung bình nhỏ và đổi dấu giữa các seed cho thấy lợi ích của công thức còn phụ thuộc phép chia. Trong cohort này, tác động của việc giữ thêm SNP rõ hơn chênh lệch giữa hai công thức shortlist.
+
+\subsection{Đặc điểm panel Kidd ở ngưỡng 1 pp}
+
+Ở Kidd/công thức mới với ngưỡng 1 pp, các fold chọn 12, 14 hoặc 16 SNP, cho K trung bình 13,52. Panel của seed 42, outer fold 0 gồm 14 SNP được dùng làm ví dụ để xem từng marker mang thông tin gì. MI, tần số allele và tần suất chọn của các SNP trong panel này được trình bày dưới đây.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Đặc điểm 14 SNP trong panel minh họa. Tần suất tính trên 25 panel Kidd/công thức mới tại ngưỡng 1 pp; MI lấy trung bình 75 inner train; AF mô tả toàn cohort.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+rsID & MI inner train (nat) & AF max−min & Tần suất chọn (\%) & Gene annotation \\
+\midrule
+rs2814778 & 0.558 & 0.964 & 84 & CADM3;CTA-134P22.2;DARC \\
+rs1426654 & 0.531 & 0.985 & 100 & SLC24A5 \\
+rs16891982 & 0.463 & 0.932 & 100 & SLC45A2 \\
+rs3827760 & 0.461 & 0.870 & 88 & EDAR \\
+rs310644 & 0.449 & 0.870 & 52 & PTK6 \\
+rs7554936 & 0.410 & 0.826 & 8 &  \\
+rs11652805 & 0.373 & 0.759 & 4 &  \\
+rs4918664 & 0.372 & 0.846 & 16 &  \\
+rs1800414 & 0.366 & 0.596 & 92 & OCA2 \\
+rs9522149 & 0.339 & 0.752 & 32 & ARHGEF7 \\
+rs4833103 & 0.259 & 0.505 & 64 &  \\
+rs200354 & 0.174 & 0.578 & 4 &  \\
+rs12498138 & 0.110 & 0.355 & 88 &  \\
+rs2042762 & 0.094 & 0.231 & 64 &  \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+rs2814778 có MI train cao và chênh tần số allele lớn giữa các nhóm. Hai SNP rs1426654 và rs16891982 xuất hiện trong cả 25 panel của công thức mới. rs12498138 có MI riêng lẻ nhỏ hơn nhưng vẫn được chọn nhiều lần. Các quan sát này gợi ý vai trò của cả tín hiệu riêng lẻ lẫn khả năng kết hợp với những SNP khác trong panel.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/marker_frequency.png}
+\caption{Tần suất xuất hiện của các SNP trong 25 panel chọn thích nghi; K thay đổi giữa các fold.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/marker_AF.png}
+\caption{Tần số ALT theo năm ancestry. AF toàn cohort phục vụ diễn giải hậu kiểm; bước chọn chỉ dùng AF inner train.}
+\end{figure}
+
+\subsection{Mức tăng accuracy khi thêm cặp SNP}
+
+Gain của một bước được tính bằng accuracy inner của panel sau khi thêm cặp trừ accuracy ở bước trước. Giá trị này phụ thuộc vào tập SNP đang có. Bảng dưới theo dõi gain trên đường chọn panel Kidd minh họa, từ bước chọn hai SNP đầu tiên đến K=14. Gain bắt đầu được tính ở K=4, khi đã có panel trước đó làm mốc.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Đường chọn panel minh họa Kidd/seed 42/fold 0, công thức mới.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrr}
+\toprule
+K & Cặp thêm & Acc inner (\%) & Gain so bước trước (pp) \\
+\midrule
+2 & rs3827760 + rs1426654 & 73.789 & — \\
+4 & rs2814778 + rs16891982 & 89.216 & +15.427 \\
+6 & rs12498138 + rs1800414 & 91.612 & +2.396 \\
+8 & rs4833103 + rs2042762 & 93.559 & +1.947 \\
+10 & rs9522149 + rs310644 & 94.458 & +0.899 \\
+12 & rs4918664 + rs200354 & 95.107 & +0.649 \\
+14 & rs7554936 + rs11652805 & 95.407 & +0.300 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Bước từ K=2 lên K=4 thêm rs2814778 và rs16891982, làm accuracy inner tăng 15,427 pp. Các bước tiếp theo đem lại mức tăng nhỏ dần; ở K=14, gain bằng 0,300 pp. Đầu đường chọn, panel còn ít SNP nên một cặp có thể bổ sung lượng thông tin lớn. Về cuối, những SNP được thêm chủ yếu giúp phân biệt các trường hợp còn khó. Các giá trị joint MI, G và C\_AF giải thích cách cặp đi vào shortlist, còn gain thể hiện thay đổi dự đoán của classifier tại từng bước.
+
+\subsection{Đóng góp có điều kiện qua phép bỏ từng SNP}
+
+Với mỗi panel chọn ở ngưỡng 1 pp, lần lượt bỏ một SNP, fit lại classifier trên cùng development và dự đoán outer test. Mức giảm được tính bằng metric của panel đầy đủ trừ metric sau khi bỏ SNP. Giá trị dương cho thấy chất lượng giảm; giá trị âm cho thấy chất lượng tăng trong phép đánh giá đó. Phân tích được thực hiện sau bước chọn panel để xem mô hình phụ thuộc vào từng SNP đến đâu.
+
+Ở Kidd-55 với công thức mới tại delta 1 pp, bỏ rs16891982 làm accuracy giảm trung bình 2.476 pp và macro-F1 giảm 2.733 pp, lớn nhất trong các SNP được xét. SNP này xuất hiện trong 25/25 panel. Kết quả cho thấy vai trò đáng kể của marker trong các panel thu được ở cấu hình này.
+
+Ở Seldin-127 với công thức mới tại delta 1 pp, bỏ rs260690 làm accuracy giảm trung bình 0.918 pp và macro-F1 giảm 0.958 pp, lớn nhất trong các SNP được xét. SNP này xuất hiện trong 25/25 panel. Kết quả cho thấy vai trò đáng kể của marker trong các panel thu được ở cấu hình này.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các SNP có mức giảm accuracy trung bình lớn nhất khi bị bỏ, công thức mới. Trung bình chỉ trên những panel có SNP.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Panel & SNP & Số panel có SNP & Giảm Acc (pp) & Giảm F1 (pp) \\
+\midrule
+Kidd-55 & rs16891982 & 25 & +2.476 & +2.733 \\
+Kidd-55 & rs260690 & 3 & +1.665 & +1.829 \\
+Kidd-55 & rs3827760 & 22 & +1.407 & +1.719 \\
+Kidd-55 & rs2814778 & 21 & +1.131 & +1.021 \\
+Kidd-55 & rs1426654 & 25 & +0.815 & +0.973 \\
+Kidd-55 & rs4891825 & 1 & +0.599 & +0.743 \\
+Kidd-55 & rs174570 & 17 & +0.564 & +0.686 \\
+Kidd-55 & rs1800414 & 23 & +0.504 & +0.595 \\
+Seldin-127 & rs260690 & 25 & +0.918 & +0.958 \\
+Seldin-127 & rs9522149 & 25 & +0.655 & +0.665 \\
+Seldin-127 & rs1040404 & 22 & +0.581 & +0.767 \\
+Seldin-127 & rs10496971 & 25 & +0.503 & +0.585 \\
+Seldin-127 & rs13400937 & 22 & +0.490 & +0.615 \\
+Seldin-127 & rs12130799 & 2 & +0.399 & +0.481 \\
+Seldin-127 & rs1408801 & 13 & +0.353 & +0.358 \\
+Seldin-127 & rs4891825 & 7 & +0.342 & +0.369 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/snp_ablation.png}
+\caption{Mức giảm accuracy trung bình khi bỏ SNP trong panel ở ngưỡng 1 pp; n là số panel có SNP.}
+\end{figure}
+
+Khi hai SNP mang tín hiệu gần nhau, một SNP có thể bù cho SNP còn lại trong phép loại bỏ. Mức giảm accuracy lúc đó khá nhỏ. Một SNP có MI vừa phải cũng có thể gây giảm rõ nếu nó cung cấp tín hiệu còn thiếu trong panel. Vì vậy, bảng ablation được đọc cùng số lần xuất hiện, MI, AF và mức dư thừa. Những SNP chỉ có ở một vài panel cần thêm quan sát để đánh giá độ ổn định của hiệu ứng.
+
+\subsection{Ý nghĩa của biomarker ứng viên}
+
+Các SNP xuất hiện lặp lại, có khác biệt AF giữa ancestry và gây giảm chất lượng khi bị loại bỏ được xem xét như những marker ứng viên.
+
+Để đánh giá khả năng sử dụng một panel cụ thể, cần cố định danh sách rsID và kiểm tra trên cohort ngoài. Khi đó có thể đo độ bền của dự đoán, ảnh hưởng của dữ liệu thiếu và khả năng lặp lại của các SNP quan trọng. Các kết quả trong đồ án cung cấp cơ sở để chọn marker cho bước đánh giá này.
+
+
+
+\section{Các SNP bổ sung khi hạ ngưỡng dừng}
+
+\subsection{Ghép panel và đối chiếu dự đoán}
+
+Để xem phần tăng accuracy đến từ đâu, panel ở ngưỡng 1 và 0,5 pp được ghép theo cùng dataset, công thức, seed và outer fold. Cả 100 cặp panel đều có quan hệ lồng nhau: panel 0,5 pp giữ các SNP của panel 1 pp và bổ sung những SNP ở các bước sau của cùng đường greedy. So sánh dùng các dự đoán đã lưu, gồm 25 cặp fold cho mỗi dataset và công thức.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Thay đổi từ delta 1 xuống 0,5 pp. Số dự đoán được cộng qua năm lần OOF trên cùng 2.504 cá thể.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Cấu hình & SNP thêm TB & Sai→đúng & Đúng→sai & Đúng tăng ròng & Gain Acc (pp) & Seed tăng \\
+\midrule
+Kidd-55/Công thức mới & 2.48 & 112 & 63 & 49 & +0.391 & 5/5 \\
+Kidd-55/Công thức cũ & 2.48 & 114 & 63 & 51 & +0.407 & 5/5 \\
+Seldin-127/Công thức mới & 7.60 & 203 & 131 & 72 & +0.575 & 5/5 \\
+Seldin-127/Công thức cũ & 8.48 & 188 & 128 & 60 & +0.479 & 4/5 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Với công thức mới, Kidd có 112 lượt dự đoán sai chuyển thành đúng và 63 lượt đúng chuyển thành sai, tăng ròng 49 trên 12.520 lượt dự đoán OOF; accuracy tăng 0,391 pp. Seldin có 203 lượt được sửa đúng và 131 lượt trở thành sai, tăng ròng 72 lượt; accuracy tăng 0,575 pp. Năm seed của cả hai bộ marker đều có accuracy tăng. Những lượt dự đoán lặp qua seed dùng chung cohort, nên số 12.520 biểu thị quy mô đánh giá lặp.
+
+\subsection{Tần suất các SNP được thêm}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các SNP thường được bổ sung của công thức mới. Gain đi kèm là trung bình bước thêm cặp chứa SNP đó.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Panel & SNP & Số panel bổ sung & Tỷ lệ /25 (\%) & Gain bước đi kèm (pp) \\
+\midrule
+Kidd-55 & rs12439433 & 6 & 24 & +0.233 \\
+Kidd-55 & rs459920 & 5 & 20 & +0.080 \\
+Kidd-55 & rs1229984 & 4 & 16 & +0.300 \\
+Kidd-55 & rs2196051 & 4 & 16 & +0.200 \\
+Kidd-55 & rs3823159 & 4 & 16 & +0.349 \\
+Kidd-55 & rs174570 & 3 & 12 & +0.000 \\
+Kidd-55 & rs310644 & 3 & 12 & +0.266 \\
+Kidd-55 & rs917115 & 3 & 12 & +0.200 \\
+Seldin-127 & rs1760921 & 7 & 28 & -0.086 \\
+Seldin-127 & rs7745461 & 6 & 24 & -0.000 \\
+Seldin-127 & rs10839880 & 5 & 20 & +0.120 \\
+Seldin-127 & rs12544346 & 5 & 20 & +0.559 \\
+Seldin-127 & rs37369 & 5 & 20 & -0.160 \\
+Seldin-127 & rs3745099 & 5 & 20 & +0.160 \\
+Seldin-127 & rs385194 & 5 & 20 & +0.320 \\
+Seldin-127 & rs4984913 & 5 & 20 & +0.599 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Ở Kidd, rs12439433 được bổ sung trong 6/25 panel, rs459920 trong 5/25 panel; rs1229984, rs2196051 và rs3823159 cùng xuất hiện ở 4/25 panel. Ở Seldin, rs1760921 được thêm ở 7/25 panel và rs7745461 ở 6/25 panel. Tần suất cao cho thấy marker thường nằm ở phần mở rộng của đường chọn. Một số bước chứa SNP này có gain outer âm hoặc bằng không, nên cần đọc tần suất cùng thay đổi dự đoán và ngữ cảnh panel.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/added_snp_frequency_new.png}
+\caption{Tần suất các SNP được bổ sung khi hạ delta inner 1 xuống 0,5 pp, công thức mới.}
+\end{figure}
+
+\subsection{Phân rã gain theo từng bước thêm cặp}
+
+Với mỗi bước sau mốc 1 pp, lấy số dự đoán sai chuyển đúng trừ số đúng chuyển sai để được mức tăng ròng của bước. Tổng các mức tăng ròng dọc đường chọn bằng thay đổi cuối cùng giữa hai panel. Khi cộng theo một cặp SNP qua các fold và chia cho 5 × 2.504, ta thu được phần đóng góp của các bước đó vào chênh lệch accuracy OOF trung bình. Kết quả phản ánh cặp được thêm cùng việc fit lại classifier trong panel tại thời điểm đó.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các bước thêm cặp có đóng góp ròng lớn nhất, công thức mới. Mỗi cặp trong bảng xuất hiện ở một fold.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrr}
+\toprule
+Panel & Cặp thêm & Số bước & Đúng tăng ròng & Đóng góp OOF (pp) \\
+\midrule
+Kidd-55 & rs12913832 + rs4918664 & 1 & 12 & +0.096 \\
+Kidd-55 & rs12913832 + rs3823159 & 1 & 6 & +0.048 \\
+Kidd-55 & rs1229984 + rs2196051 & 1 & 4 & +0.032 \\
+Kidd-55 & rs192655 + rs2024566 & 1 & 4 & +0.032 \\
+Kidd-55 & rs1079597 + rs192655 & 1 & 3 & +0.024 \\
+Seldin-127 & rs12629908 + rs8035124 & 1 & 9 & +0.072 \\
+Seldin-127 & rs1040404 + rs4918842 & 1 & 8 & +0.064 \\
+Seldin-127 & rs12130799 + rs1513181 & 1 & 8 & +0.064 \\
+Seldin-127 & rs1500127 + rs192655 & 1 & 8 & +0.064 \\
+Seldin-127 & rs11227699 + rs12130799 & 1 & 7 & +0.056 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+Ví dụ Kidd/seed 2024/fold 2, bước K=12 lên 14 thêm rs12913832 và rs4918664: 14 dự đoán được sửa đúng, 2 dự đoán trở thành sai, tăng ròng 12/501 và accuracy outer tăng 2,395 pp trên riêng fold đó. Bước này đóng góp 0,096 pp vào gain trung bình năm seed. Ở Seldin/seed 42/fold 3, cặp rs12629908 và rs8035124 tăng ròng 9/501, tương ứng 1,796 pp trên fold và 0,072 pp trong trung bình chung. Mỗi cặp được quan sát trong ngữ cảnh panel riêng; cần nhiều lần xuất hiện hơn để đánh giá độ ổn định của hiệu ứng.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/pair_gain_decomposition.png}
+\caption{Phần đóng góp của các bước thêm cặp vào gain accuracy OOF, công thức mới.}
+\end{figure}
+
+\subsection{Những nhóm ancestry hưởng lợi}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Thay đổi recall theo ancestry khi hạ ngưỡng, công thức mới; cộng qua năm lần OOF.}
+\sbox{\projecttablebox}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & Ancestry & Sai→đúng & Đúng→sai & Tăng ròng & Delta recall (pp) \\
+\midrule
+Kidd-55 & AFR & 7 & 4 & 3 & +0.091 \\
+Kidd-55 & AMR & 57 & 38 & 19 & +1.095 \\
+Kidd-55 & EAS & 3 & 2 & 1 & +0.040 \\
+Kidd-55 & EUR & 24 & 11 & 13 & +0.517 \\
+Kidd-55 & SAS & 21 & 8 & 13 & +0.532 \\
+Seldin-127 & AFR & 8 & 7 & 1 & +0.030 \\
+Seldin-127 & AMR & 90 & 50 & 40 & +2.305 \\
+Seldin-127 & EAS & 14 & 12 & 2 & +0.079 \\
+Seldin-127 & EUR & 40 & 32 & 8 & +0.318 \\
+Seldin-127 & SAS & 51 & 30 & 21 & +0.859 \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd\projecttablebox>\linewidth
+\resizebox{\linewidth}{!}{\usebox{\projecttablebox}}
+\else\usebox{\projecttablebox}\fi
+\end{table}
+
+AMR có mức tăng recall rõ nhất: 1,095 pp trên Kidd và 2,305 pp trên Seldin. SAS tăng tương ứng 0,532 và 0,859 pp. Các marker bổ sung vì thế chủ yếu giúp xử lý những phân biệt còn khó trong panel nhỏ. Dữ liệu hiện có xác định được các SNP, cặp SNP và bước thay đổi dự đoán liên quan đến gain; muốn tách hiệu ứng riêng của từng SNP trong phần bổ sung cần thêm phép đánh giá theo marker. Các thống kê ở đây giữ nguyên đường chọn đã được quyết định bằng inner CV.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=.46\textheight,keepaspectratio]{images/class_recall_gain.png}
+\caption{Thay đổi recall theo ancestry, công thức mới, delta inner 1 xuống 0,5 pp.}
+\end{figure}
+
+\chapter{Kết luận và hướng phát triển}
+\section{Kết quả đạt được}
+Đồ án xây dựng quy trình lựa chọn SNP cho phân loại năm nhóm nguồn gốc địa sinh học trên hai bộ marker Kidd và Seldin. Phương pháp kết hợp sàng lọc thống kê với tìm kiếm greedy theo cặp, được đánh giá cùng Top MI, mRMR, greedy đơn và hai classifier XGBoost, TabPFN.
+
+Kết quả nổi bật là khả năng giảm mạnh quy mô panel mà vẫn giữ được phần lớn chất lượng dự đoán. Ở ngưỡng inner 0,5 pp, công thức mới giữ trung bình 16 trong 55 SNP Kidd, đạt accuracy 94,832\% và macro-F1 93,660\%. Trên Seldin, panel giữ trung bình 41,44 trong 127 SNP, đạt accuracy 91,717\% và macro-F1 90,177\%. Tỷ lệ giảm marker tương ứng khoảng 70,9\% và 67,4\%. Những kết quả này cho thấy triển vọng của việc xây dựng panel gọn, đồng thời cung cấp số liệu cụ thể về mức đánh đổi chất lượng.
+
+Quy trình thực nghiệm có thể truy vết từ phép chia mẫu đến từng panel và dự đoán ngoài mẫu. Các benchmark cùng K làm rõ ảnh hưởng của shortlist. Tần suất chọn, AF, ablation và gain theo bước giúp giải thích marker được giữ. Kết quả tạo bước tiến rõ về mức nén, khả năng phân tích và độ tin cậy của đánh giá qua nhiều phép chia.
+
+\section{Hạn chế và hướng phát triển}
+Hiệu quả của shortlist thay đổi theo bộ marker và classifier. Công thức bổ sung G và độ phủ AF tạo ra các panel khác nhau nhưng ưu thế accuracy trung bình còn nhỏ, thiếu nhất quán giữa các cấu hình. Khoảng cách tới full trên outer OOF vẫn lớn hơn ngưỡng dừng inner. Các quan sát được lặp trên cùng cohort, nên cần dữ liệu độc lập để kiểm tra khả năng áp dụng rộng hơn.
+
+Hướng tiếp theo là cố định một số panel có triển vọng, đánh giá trên cohort ngoài và khảo sát dữ liệu thiếu genotype. Có thể cải thiện cách sàng lọc các cặp ở những bước cuối, khi gain nhỏ và đường chọn nhạy với phép chia. Với những SNP thường được bổ sung khi hạ ngưỡng, phép kiểm tra riêng từng marker hoặc từng nhóm marker sẽ giúp xác định rõ hơn vai trò của chúng trong panel.
+
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{snapshot} Linh126-minari. Project1\_HUST\_2026: snapshot genotype 192 AISNP và định nghĩa panel Kidd-55/Seldin-128, commit \texttt{cd84b3e2}. \url{https://github.com/Linh126-minari/Project1_HUST_2026}.
+\end{thebibliography}
+
+
+\section*{Lời cảm ơn}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Em xin chân thành cảm ơn Cô Nguyễn Thị Thu Giang đã rất nhiệt tình hướng dẫn và hỗ trợ em trong suốt học phần Project 1.

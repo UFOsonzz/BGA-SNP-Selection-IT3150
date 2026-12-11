@@ -1,0 +1,187 @@
+[
+  {
+    "added": [
+      26
+    ],
+    "columns": [
+      26
+    ],
+    "metric": {
+      "accuracy": 0.5109780439121756,
+      "macro_f1": 0.36907507164520126,
+      "seconds": 0.0764799779999521
+    },
+    "candidates_evaluated": 55
+  },
+  {
+    "added": [
+      16
+    ],
+    "columns": [
+      16,
+      26
+    ],
+    "metric": {
+      "accuracy": 0.716566866267465,
+      "macro_f1": 0.6675994172659093,
+      "seconds": 0.1218129530002443
+    },
+    "candidates_evaluated": 54
+  },
+  {
+    "added": [
+      41
+    ],
+    "columns": [
+      16,
+      26,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.8203592814371258,
+      "macro_f1": 0.7755709879869293,
+      "seconds": 0.09797448800009079
+    },
+    "candidates_evaluated": 53
+  },
+  {
+    "added": [
+      6
+    ],
+    "columns": [
+      6,
+      16,
+      26,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.8662674650698603,
+      "macro_f1": 0.8428656381856662,
+      "seconds": 0.10157302599964169
+    },
+    "candidates_evaluated": 52
+  },
+  {
+    "added": [
+      2
+    ],
+    "columns": [
+      2,
+      6,
+      16,
+      26,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9001996007984032,
+      "macro_f1": 0.8761078466019162,
+      "seconds": 0.09753643599970019
+    },
+    "candidates_evaluated": 51
+  },
+  {
+    "added": [
+      11
+    ],
+    "columns": [
+      2,
+      6,
+      11,
+      16,
+      26,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9141716566866267,
+      "macro_f1": 0.8916707869496253,
+      "seconds": 0.09623217799980921
+    },
+    "candidates_evaluated": 50
+  },
+  {
+    "added": [
+      39
+    ],
+    "columns": [
+      2,
+      6,
+      11,
+      16,
+      26,
+      39,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9261477045908184,
+      "macro_f1": 0.9074833589976066,
+      "seconds": 0.10871326799997405
+    },
+    "candidates_evaluated": 49
+  },
+  {
+    "added": [
+      27
+    ],
+    "columns": [
+      2,
+      6,
+      11,
+      16,
+      26,
+      27,
+      39,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9341317365269461,
+      "macro_f1": 0.9191900140805741,
+      "seconds": 0.09812360100022488
+    },
+    "candidates_evaluated": 48
+  },
+  {
+    "added": [
+      0
+    ],
+    "columns": [
+      0,
+      2,
+      6,
+      11,
+      16,
+      26,
+      27,
+      39,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9421157684630739,
+      "macro_f1": 0.9294170426908872,
+      "seconds": 0.09804203200019401
+    },
+    "candidates_evaluated": 47
+  },
+  {
+    "added": [
+      14
+    ],
+    "columns": [
+      0,
+      2,
+      6,
+      11,
+      14,
+      16,
+      26,
+      27,
+      39,
+      41
+    ],
+    "metric": {
+      "accuracy": 0.9500998003992016,
+      "macro_f1": 0.9396667377747028,
+      "seconds": 0.11160517700000128
+    },
+    "candidates_evaluated": 46
+  }
+]

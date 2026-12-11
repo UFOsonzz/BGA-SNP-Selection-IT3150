@@ -1,0 +1,6 @@
+{
+  "old_code_sha256": "549ab07b0f348c73f15969102e096474f10b442ad89d248c314ed5fce681465a",
+  "new_code_sha256": "6bf6f2594a9e34ebd0b2390f5c1baa4dc74c8c6fe4f1cefa09525cd320896563",
+  "change": "SQLite WAL/NORMAL only; model, selection, input and scoring unchanged",
+  "preserved_candidate_scores": 389
+}

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "seeds": 5,
+  "extended_metric_rows": 40,
+  "paired_difference_rows": 30,
+  "input_predictions_sha256": "2e61043643d3255f48a50b13baa6a374cfd961c1b016f91413f1b6b0b619c9e0",
+  "note": "OOF recomputation and descriptive paired comparisons; no additional fits"
+}

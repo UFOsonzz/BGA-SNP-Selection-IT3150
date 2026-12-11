@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/Linh126-minari/Project1_HUST_2026",
+  "commit": "cd84b3e2d8d866b92d5b10f7ca3fa8de5f7c0ab9",
+  "panels": [
+    {
+      "dataset": "kidd",
+      "nominal": 55,
+      "available": 55,
+      "missing_rsids": []
+    },
+    {
+      "dataset": "seldin",
+      "nominal": 128,
+      "available": 127,
+      "missing_rsids": [
+        "rs10954737"
+      ]
+    }
+  ]
+}

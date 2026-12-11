@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "source_verification_sha256": "640d86c7f278b8665033bdc65a512a589baf8e4727413fd837d686839e9cf834",
+  "source_sha256": {
+    "metrics_oof_by_seed.csv": "9ba19b3da145b6c2957c128ef0bd704ff35c1d9fa33e27dd205f6045ff7fbcb3",
+    "metrics_by_fold.csv": "4401d0d88eb553d8d6e8374085519e13b0f720398f0e2ea79766d730d66e32a8"
+  },
+  "baseline": "Greedy-single OOF metrics exactly identical across budgets; included once",
+  "pairing": "same dataset, classifier, seed and fixed K; 2504 OOF individuals per seed",
+  "rows": 400,
+  "summary_rows": 8,
+  "caveat": "SD describes five seeds sharing people; no IID CI or significance claim; K20 fixed, not selected on outer test",
+  "output_sha256": {
+    "pair_vs_single_K20_summary.csv": "7fe95ed15c55ac397d2b8e764402aa68a773d2550f41360c3a49665d117fd0e3",
+    "method_metrics_K20.csv": "2e7e88c960cb4a7f4e7388318b3fb380ca102401deaff6967bb576f9651e3293",
+    "pair_vs_single_by_seed.csv": "a182889e55e11b7dd4e83640284b08e06b363cb65fa786a6218ff1bcabfae8b8"
+  },
+  "figure_sha256": "8b189059e3676d0d604a771c5738dc26c3719ebcf6437f2ec97fee163aba0f5c"
+}

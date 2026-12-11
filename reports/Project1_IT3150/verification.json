@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "pages": 25,
+  "pdf_sha256": "bc2606a899c814671103778e814aeadc321a00c13657cfdd71f4d66afaf46095",
+  "course": "IT3150",
+  "supervisor": "TS. Nguyễn Thị Thu Giang",
+  "bibliography_entries": 1,
+  "bibliography_scope": "datasets only",
+  "layout": "continuous chapters, anchored tables, compact single-page contents; body font and template margins preserved",
+  "threshold_data": "verified Week7",
+  "contains_run_status": false,
+  "model_results_fabricated": false
+}

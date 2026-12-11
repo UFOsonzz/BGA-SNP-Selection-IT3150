@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "samples": 2504,
+  "ooF_metric_groups": 20,
+  "matched_panels": 100,
+  "additional_model_fits": 0,
+  "tests": 37,
+  "model_training_excluded": true
+}

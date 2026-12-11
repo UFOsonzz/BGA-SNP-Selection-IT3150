@@ -1,0 +1,5 @@
+{
+  "old_code_sha256": "4f2b38b76071a28c5d889d45819ba1a2f890134c4bbc39bb008e3cf07ac3f4aa",
+  "new_code_sha256": "0970e4f6320074ea53ccf495bbf97f1e4cd250db84572556c8a765709600de00",
+  "change": "TabPFN selection context capped at 256; final test uses all development. XGBoost implementation/results unchanged."
+}

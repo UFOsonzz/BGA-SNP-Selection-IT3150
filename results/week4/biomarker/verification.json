@@ -1,0 +1,10 @@
+{
+  "status": "exploratory",
+  "provisional": false,
+  "basis": "tuần 4, shortlist 256, 5 seed × 5 folds",
+  "annotation_requested_unique_rsids": 24,
+  "annotation_validated_marker_rows": 27,
+  "annotation_validated_unique_rsids": 24,
+  "marker_tables_sha256": "af3b0d303addb4e6e193eaab8794dc6a3a22f2af31ab47bf01b6e1686cb659a0",
+  "use": "Post-hoc explanation only; no phenotype/clinical validation or causal inference"
+}

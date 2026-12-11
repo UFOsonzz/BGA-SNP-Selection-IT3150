@@ -1,0 +1,157 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "dataset": "kidd",
+      "columns": [
+        0,
+        1
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 8,
+      "reference_seconds": 15.774140176000401,
+      "optimized_seconds": 3.694392086999869,
+      "max_probability_error": 1.3113021850585938e-06,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "kidd",
+      "columns": [
+        17,
+        33
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 8,
+      "reference_seconds": 16.803807536000022,
+      "optimized_seconds": 3.7536264520003897,
+      "max_probability_error": 8.940696716308594e-07,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "kidd",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 193,
+      "reference_seconds": 27.15068980199976,
+      "optimized_seconds": 7.825679640000089,
+      "max_probability_error": 1.6361474990844727e-05,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "kidd",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 457,
+      "reference_seconds": 62.88492248699913,
+      "optimized_seconds": 16.661511759999485,
+      "max_probability_error": 1.6868114471435547e-05,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "seldin",
+      "columns": [
+        8,
+        18
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 9,
+      "reference_seconds": 15.864069524000115,
+      "optimized_seconds": 3.765049526000439,
+      "max_probability_error": 1.430511474609375e-06,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "seldin",
+      "columns": [
+        0,
+        126
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 9,
+      "reference_seconds": 15.805691251999633,
+      "optimized_seconds": 3.7575768039996547,
+      "max_probability_error": 4.172325134277344e-07,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "seldin",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 288,
+      "reference_seconds": 27.485278515999198,
+      "optimized_seconds": 8.485580431000017,
+      "max_probability_error": 2.2351741790771484e-06,
+      "identical_predictions": true
+    },
+    {
+      "dataset": "seldin",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "validation_rows": 501,
+      "unique_validation_rows": 501,
+      "reference_seconds": 62.74294704099975,
+      "optimized_seconds": 17.01851290799914,
+      "max_probability_error": 1.189112663269043e-05,
+      "identical_predictions": true
+    }
+  ]
+}

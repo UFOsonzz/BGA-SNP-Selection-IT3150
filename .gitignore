@@ -1,0 +1,16 @@
+.venv*/
+__pycache__/
+*.py[cod]
+*.zip
+*.sqlite*
+*.ckpt
+*.pt
+.env*
+kaggle.json
+submission/
+slides/*.pdf
+reports/Project1_IT3150/build/
+reports/Project1_IT3150/previews/
+reports/Project1_IT3150/*.pdf
+reports/Project1_IT3150/*.log
+reports/Project1_IT3150/report_text.txt

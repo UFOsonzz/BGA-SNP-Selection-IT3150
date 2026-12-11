@@ -1,0 +1,50 @@
+[
+  {
+    "columns": [
+      0,
+      1
+    ],
+    "baseline_seconds": 2.601627406999796,
+    "cached_seconds": 2.3675569360002555,
+    "bit_identical": true,
+    "max_error": 0.0
+  },
+  {
+    "columns": [
+      8,
+      18
+    ],
+    "baseline_seconds": 2.4120558969998456,
+    "cached_seconds": 2.1517616719993384,
+    "bit_identical": true,
+    "max_error": 0.0
+  },
+  {
+    "columns": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "baseline_seconds": 2.936097824999706,
+    "cached_seconds": 2.5515197550002995,
+    "bit_identical": true,
+    "max_error": 0.0
+  },
+  {
+    "columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "baseline_seconds": 3.6820243099991785,
+    "cached_seconds": 3.4769787959994574,
+    "bit_identical": true,
+    "max_error": 0.0
+  }
+]

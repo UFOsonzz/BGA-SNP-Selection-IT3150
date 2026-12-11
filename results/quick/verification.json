@@ -1,0 +1,18 @@
+[
+  {
+    "dataset": "kidd",
+    "model": "xgboost",
+    "status": "pass",
+    "result_status": "complete",
+    "all_pairs_verified": true,
+    "test_rows": 500
+  },
+  {
+    "dataset": "seldin",
+    "model": "xgboost",
+    "status": "pass",
+    "result_status": "complete",
+    "all_pairs_verified": true,
+    "test_rows": 500
+  }
+]
