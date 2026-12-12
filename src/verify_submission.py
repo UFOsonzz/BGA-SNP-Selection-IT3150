@@ -29,6 +29,17 @@ def verify():
     assert len(f)==100 and f.n_added.ge(0).all()
     g=t.groupby(['dataset','variant','seed','outer_fold']).net_correct.sum()
     for r in f.itertuples():assert g.get((r.dataset,r.variant,r.seed,r.outer_fold),0)==r.net_correct
+    ranked=pd.read_csv(ROOT/'results/week8/snp_gain_ranking.csv')
+    groups=pd.read_csv(ROOT/'results/week8/highlighted_snp_groups.csv')
+    for r in groups.itertuples():
+        q=t[(t.dataset==r.dataset)&(t.variant==r.variant)]
+        markers=set(r.rsids.split(';'));q=q[q.added_pair.map(lambda pair:bool(set(pair.split(';'))&markers))]
+        assert len(q)==r.n_distinct_steps and q.net_correct.sum()==r.net_correct_in_steps
+        assert q.corrected.sum()==r.corrected_in_steps and q.broken.sum()==r.broken_in_steps
+    for key,q in ranked.groupby(['dataset','variant']):
+        steps=t[(t.dataset==key[0])&(t.variant==key[1])]
+        assert q.net_correct_in_steps.sum()==2*steps.net_correct.sum()
+        assert (q.positive_steps+q.zero_steps+q.negative_steps).eq(q.n_steps).all()
     for name in ['week3','week4']:
         assert json.loads((ROOT/f'results/{name}/analysis/verification.json').read_text())['status']=='passed'
     assert json.loads((ROOT/'results/week8/verification.json').read_text())['model_fits']==0

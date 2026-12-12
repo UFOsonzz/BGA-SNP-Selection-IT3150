@@ -120,7 +120,7 @@ def main():
     th=pd.read_csv(ROOT/'results/week7/analysis/reported_threshold_summary.csv')
     ext=pd.read_csv(ROOT/'results/week7/analysis/delta005_extended_summary.csv')
     seeds=pd.read_csv(ROOT/'results/week7/analysis/delta005_extended_by_seed.csv')
-    s=slide('Lựa chọn SNP cho phân loại nguồn gốc địa sinh học','Project 1 · IT3150')
+    s=slide('Pairwise SNP selection for biogeographical ancestry analysis.','Project 1 · IT3150')
     text(s,.65,2.35,11.8,1.35,'Panel gọn hơn, kết quả được kiểm tra\nqua nhiều phép chia dữ liệu',36,RED,True)
     text(s,.68,4.22,11.7,1.4,'Sinh viên: Trần Lê Ngọc Tâm · 202416346\nGiảng viên hướng dẫn: TS. Nguyễn Thị Thu Giang\nĐại học Bách khoa Hà Nội · 12/2026',23)
     s=slide('Bài toán: giữ ít SNP và giữ sức phân biệt','Dự đoán AFR, AMR, EAS, EUR và SAS từ genotype của từng cá thể.')
@@ -202,19 +202,26 @@ def main():
     table(s,['rsID','MI train (nat)','AF max−min','Tần suất chọn /25'],rows,size=14,h=4.65)
     s=slide('Đóng góp có điều kiện khi bỏ từng SNP','Panel 1 pp: bỏ một SNP, fit lại và đo mức giảm trên outer test.', 'results/week7/analysis/snp_ablation_summary.csv')
     picture(s,ROOT/'figures/week7/snp_ablation.png')
-    s=slide('Gain tăng khi thêm SNP ở đâu?','Ghép đúng panel 1 pp và 0,5 pp theo cùng seed/fold; cả 100 cặp đều lồng nhau.', 'results/week8/threshold_gain_summary.csv')
+    s=slide('Những SNP nào góp phần vào mức tăng accuracy?','Kidd: rs12913832 · Seldin: rs4984913, rs12130799 và rs12544346.', 'results/week8/threshold_gain_summary.csv')
     q=pd.read_csv(ROOT/'results/week8/threshold_gain_summary.csv');rows=[]
     for r in q.itertuples():rows.append([DS[r.dataset]+'/'+VN[r.variant],f'{r.added_mean:.2f}',int(r.corrected_total),int(r.broken_total),int(r.net_correct_total),f'{r.accuracy_gain_pp:+.3f}'])
     table(s,['Panel/công thức','SNP thêm TB','Sai→đúng','Đúng→sai','Tăng ròng','Δ Acc (pp)'],rows,size=18,h=3.55)
-    text(s,.65,5.95,12,.65,'Số lượt dự đoán được cộng qua 5 lần OOF trên cùng cohort; gain mới dương ở 5/5 seed của cả hai panel.',19,GRAY)
-    s=slide('Những SNP thường được thêm khi hạ ngưỡng','Công thức mới: rs12439433 nổi bật về tần suất ở Kidd; rs1760921 ở Seldin.', 'results/week8/added_snp_frequency.csv')
-    picture(s,ROOT/'figures/week8/added_snp_frequency_new.png')
-    s=slide('Phân rã phần tăng accuracy theo bước thêm cặp','Tổng gain ròng dọc đường chọn khớp đúng chênh lệch cuối cùng.', 'results/week8/pair_contributions.csv')
-    picture(s,ROOT/'figures/week8/pair_gain_decomposition.png')
-    s=slide('Ví dụ: rs12913832 + rs4918664 trên Kidd','Seed 2024/fold 2 · K=12 → 14 · công thức mới.', 'results/week8/incremental_pair_steps.csv')
-    cards(s,[('14 lượt sửa đúng','2 lượt chuyển thành sai\nTăng ròng 12 / 501\nAccuracy fold +2,395 pp'),('Trong toàn bộ OOF','Đóng góp +0,096 pp\nTổng gain Kidd +0,391 pp\nCặp xuất hiện ở một fold'),('Cách diễn giải','Hiệu ứng của bước thêm cặp và refit\nPhụ thuộc panel, thứ tự chọn\nCần thêm quan sát về độ ổn định')])
-    s=slide('Nhóm ancestry được cải thiện rõ nhất','AMR tăng recall 1,095 pp trên Kidd và 2,305 pp trên Seldin.', 'results/week8/class_prediction_changes.csv')
-    picture(s,ROOT/'figures/week8/class_recall_gain.png')
+    text(s,.65,5.95,12,.65,'Cộng qua 5 lần OOF trên cùng 2.504 cá thể. Xếp SNP theo tổng tăng ròng ở những bước chứa SNP đó.',19,GRAY)
+    ranked=pd.read_csv(ROOT/'results/week8/snp_gain_ranking.csv')
+    for ds,title,insight,foot in [
+        ('kidd','Kidd: rs12913832 có mức tăng nổi bật nhất','Hai bước chứa rs12913832 tăng ròng 18 lượt đúng, chiếm 36,7% mức tăng chung.',
+         'rs12913832 + rs4918664: +12 lượt; rs12913832 + rs3823159: +6 lượt. Số liệu giữa các hàng SNP có phần giao nhau.'),
+        ('seldin','Seldin: ba SNP gắn với hơn nửa mức tăng','Các bước chứa rs4984913, rs12130799 hoặc rs12544346 tăng ròng 38 lượt, chiếm 52,8%.',
+         'Nhóm ba SNP được tính mỗi bước một lần. rs1760921 xuất hiện 7 lần nhưng các bước chứa nó giảm ròng 3 lượt.')]:
+        s=slide(title,insight,'results/week8/snp_gain_ranking.csv; highlighted_snp_groups.csv')
+        rows=[[r.rsid,int(r.n_steps),f'{r.positive_steps}/{r.zero_steps}/{r.negative_steps}',int(r.net_correct_in_steps),f'{r.associated_oof_gain_pp:+.3f}'] for r in ranked[(ranked.dataset==ds)&(ranked.variant=='new')].head(6).itertuples()]
+        table(s,['SNP','Số bước','Tăng/hòa/giảm','Đúng tăng ròng','Quy đổi OOF (pp)'],rows,size=19,y=2.15,h=3.55,widths=[2.5,1.4,2.25,2.7,3.42])
+        text(s,.65,5.95,12,.7,foot,18,GRAY)
+    s=slide('Mức tăng ở các bước chứa từng SNP','Xếp theo sai→đúng trừ đúng→sai; mỗi bước gồm hai SNP và fit lại classifier.', 'results/week8/snp_gain_ranking.csv')
+    picture(s,ROOT/'figures/week8/snp_gain_ranking.png')
+    s=slide('Những cặp SNP tạo mức tăng lớn nhất','Kidd: rs12913832 + rs4918664 · Seldin: rs12629908 + rs8035124.', 'results/week8/pair_contributions.csv')
+    picture(s,ROOT/'figures/week8/pair_gain_decomposition.png',h=4.25)
+    text(s,.65,6.35,12,.4,'Cặp dẫn đầu đóng góp lần lượt 24,5% và 12,5% mức tăng ròng. Tổng các cặp khớp với gain cuối cùng.',17,GRAY)
     s=slide('Những giới hạn cần giữ khi đọc kết quả','Mức nén rõ; ưu thế giữa hai công thức còn nhỏ và phụ thuộc cấu hình.')
     cards(s,[('Đánh giá nội bộ','Cùng cohort qua nhiều seed\nSD mô tả biến thiên split\nCần cohort độc lập'),('Đường tìm kiếm','Greedy nhạy với lựa chọn sớm\nShortlist có thể bỏ sót cặp tốt\nOuter gap có thể lớn hơn δ inner'),('Diễn giải SNP','Tần suất gắn với đường chọn\nAblation phụ thuộc panel\nGain cặp chưa tách hiệu ứng SNP đơn')])
     s=slide('Kết luận: panel gọn và quy trình đánh giá rõ ràng','Đồ án tạo bước tiến rõ về mức nén, khả năng truy vết và phân tích marker.')
@@ -232,5 +239,73 @@ def main():
         for sh in sl.shapes:assert sh.left>=0 and sh.top>=0 and sh.left+sh.width<=P.slide_width+20000 and sh.top+sh.height<=P.slide_height+20000
     (OUT/'verification.json').write_text(json.dumps(dict(status='passed',slides=len(P.slides),organization='whole project',data_source='saved experimental CSV; no model fits'),ensure_ascii=False,indent=2)+'\n')
     print(dest,len(P.slides),'slides')
+    build_week8()
+
+
+def build_week8():
+    """Replace the six report-8 slides while preserving the user's first 65."""
+    from zipfile import ZipFile,ZIP_DEFLATED
+    import re
+    full=OUT/'BGA_HUST_Feature_Selection_Tuan1_den_Tuan8.pptx'
+    with ZipFile(full) as archive:original={n:archive.read(n) for n in archive.namelist()}
+    cumulative=Presentation(full)
+    for i in range(len(cumulative.slides)-1,64,-1):
+        element=cumulative.slides._sldIdLst[i];cumulative.part.drop_rel(element.rId);cumulative.slides._sldIdLst.remove(element)
+    def page(title,subtitle,foot):
+        s=cumulative.slides.add_slide(cumulative.slide_layouts[1])
+        for sh in list(s.shapes):sh._element.getparent().remove(sh._element)
+        text(s,.26,.08,9.48,.5,title,23,'FFFFFF',True)
+        text(s,.47,1.08,9.06,.7,subtitle,19,RED,True)
+        text(s,.47,6.22,9.06,.74,foot,12,GRAY)
+        text(s,8.94,7.23,.73,.21,str(len(cumulative.slides)),12,RED,True)
+        s.notes_slide.notes_text_frame.text='Nguồn: results/week8/snp_gain_ranking.csv, highlighted_snp_groups.csv và pair_contributions.csv. Các bước chứa SNP có phần giao nhau; gain của nhóm tính mỗi bước một lần.'
+        return s
+    def paragraphs(s,items):
+        for i,(head,body) in enumerate(items):
+            y=1.95+i*1.35;text(s,.47,y,9.06,.4,head,21,RED,True);text(s,.47,y+.45,9.06,.85,body,19)
+    def grid(s,headers,rows,widths,size=16):
+        q=s.shapes.add_table(len(rows)+1,len(headers),Inches(.47),Inches(2),Inches(9.06),Inches(3.85));t=q.table
+        for c,w in zip(t.columns,widths):c.width=Inches(w)
+        for i,row in enumerate([headers]+rows):
+            for j,value in enumerate(row):
+                c=t.cell(i,j);c.text=str(value);c.vertical_anchor=MSO_ANCHOR.MIDDLE
+                c.margin_left=c.margin_right=Inches(.07);c.margin_top=c.margin_bottom=Inches(.04)
+                c.fill.solid();c.fill.fore_color.rgb=RGBColor.from_string(RED if i==0 else ('F8F3F4' if i%2 else 'FFFFFF'))
+                for p in c.text_frame.paragraphs:
+                    p.space_after=Pt(0)
+                    for r in p.runs:r.font.name='Lato';r.font.size=Pt(size);r.font.bold=i==0;r.font.color.rgb=RGBColor.from_string('FFFFFF' if i==0 else INK)
+    s=page('Tuần 8 · SNP nào góp phần tăng accuracy?','Hạ ngưỡng inner từ 1 xuống 0,5 pp · công thức mới','Ghép panel và dự đoán theo cùng seed/fold. Mỗi bộ marker có 25 cặp fold trên cùng cohort 2.504 cá thể; các seed dùng lại cohort.')
+    paragraphs(s,[('Kidd · accuracy +0,391 pp','Hai bước chứa rs12913832 tăng ròng 18 lượt đúng, tương ứng 36,7% mức tăng chung.'),('Seldin · accuracy +0,575 pp','Các bước chứa rs4984913, rs12130799 hoặc rs12544346 tăng ròng 38 lượt, tương ứng 52,8%.'),('Cách xác định marker nổi bật','Xếp theo tổng sai→đúng trừ đúng→sai ở những bước chứa SNP; xét thêm số bước tăng, hòa và giảm.')])
+    ranked=pd.read_csv(ROOT/'results/week8/snp_gain_ranking.csv')
+    for ds,title,subtitle,foot in [
+        ('kidd','Tuần 8 · Các SNP nổi bật trên Kidd','rs12913832 dẫn đầu với hai bước cùng tăng accuracy','rs12913832 đi cùng rs4918664 ở bước +12 lượt và rs3823159 ở bước +6 lượt. Hai SNP cùng cặp chia sẻ kết quả của bước; các hàng có phần giao nhau.'),
+        ('seldin','Tuần 8 · Các SNP nổi bật trên Seldin','rs4984913, rs12130799 và rs12544346 có tổng tăng ròng cao nhất','Gộp ba SNP và tính mỗi bước một lần: +38 lượt, quy đổi +0,304 pp, chiếm 52,8% gain Seldin. rs4984913 có bốn bước tăng và một bước hòa.')]:
+        s=page(title,subtitle,foot)
+        rows=[[r.rsid,int(r.n_steps),f'{r.positive_steps}/{r.zero_steps}/{r.negative_steps}',int(r.net_correct_in_steps),f'{r.associated_oof_gain_pp:+.3f}'] for r in ranked[(ranked.dataset==ds)&(ranked.variant=='new')].head(6).itertuples()]
+        grid(s,['SNP','Số bước','Tăng/hòa/giảm','Ròng','OOF (pp)'],rows,[2.40,1.15,2.25,1.40,1.86])
+    s=page('Tuần 8 · Mức tăng ở các bước chứa SNP','Xếp theo tổng tăng ròng; nhãn ghi số bước tăng / số bước xuất hiện','Mức tăng gồm hai SNP được thêm và việc fit lại classifier trong panel cụ thể. Số liệu các SNP cùng cặp có phần giao nhau.')
+    picture(s,ROOT/'figures/week8/snp_gain_ranking.png',x=.47,w=9.06,y=1.95,h=4.1)
+    s=page('Tuần 8 · Những cặp SNP tạo mức tăng lớn','Các cặp dẫn đầu được đối chiếu bằng dự đoán ở từng bước','Đóng góp OOF = số lượt đúng tăng ròng / 12.520 × 100. Mỗi cặp trong bảng xuất hiện ở một fold; toàn bộ cặp cộng lại khớp mức tăng cuối cùng.')
+    pairs=pd.read_csv(ROOT/'results/week8/pair_contributions.csv');rows=[]
+    for ds in DS:
+        for r in pairs[(pairs.dataset==ds)&(pairs.variant=='new')].head(3).itertuples():
+            rows.append([DS[ds].split('-')[0],r.added_pair.replace(';',' + '),int(r.net_correct_sum),f'{r.contribution_to_mean_oof_pp:+.3f}'])
+    grid(s,['Panel','Cặp SNP','Ròng','OOF (pp)'],rows,[1.1,4.85,1.25,1.86],15)
+    s=page('Kết luận tuần 8 · Các marker nổi bật','Xác định được những SNP và cặp đi cùng mức tăng ngoài mẫu','Các rsID nổi bật là ứng viên cho đánh giá sâu hơn. Phép bỏ riêng từng SNP khỏi panel mở rộng sẽ giúp tách vai trò của marker khỏi SNP đi cùng.')
+    paragraphs(s,[('Kidd','rs12913832 nổi bật; hai SNP đi cùng là rs4918664 và rs3823159. Riêng cặp rs12913832 + rs4918664 chiếm 24,5% mức tăng chung.'),('Seldin','rs4984913, rs12130799 và rs12544346 gắn với 52,8% mức tăng chung. Cặp rs12629908 + rs8035124 tạo bước tăng lớn nhất.'),('Thay đổi theo ancestry','AMR tăng recall 1,095 pp trên Kidd và 2,305 pp trên Seldin. Tổng mức tăng ròng tương ứng là 49 và 72 lượt qua năm lần OOF.')])
+    cumulative.save(full)
+    with ZipFile(full) as archive:updated={n:archive.read(n) for n in archive.namelist()}
+    for name,data in original.items():
+        m=re.fullmatch(r'ppt/slides/(?:_rels/)?slide(\d+)\.xml(?:\.rels)?',name)
+        if (m and int(m.group(1))<=65) or name.startswith(('ppt/slideLayouts/','ppt/slideMasters/','ppt/theme/')):updated[name]=data
+    with ZipFile(full,'w',ZIP_DEFLATED) as archive:
+        for name,data in updated.items():archive.writestr(name,data)
+    with ZipFile(full) as archive:
+        for i in range(1,66):assert archive.read(f'ppt/slides/slide{i}.xml')==original[f'ppt/slides/slide{i}.xml']
+    weekly=Presentation(full)
+    for i in range(64,-1,-1):
+        element=weekly.slides._sldIdLst[i];weekly.part.drop_rel(element.rId);weekly.slides._sldIdLst.remove(element)
+    weekly.save(OUT/'Bao_cao_tuan_08.pptx')
+    print('Report 8: six slides; preserved the first 65 cumulative slides.')
 
 if __name__=='__main__':main()

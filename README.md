@@ -20,7 +20,7 @@ data/
 results/
   week3/, week4/            Đối chứng phương pháp và ngân sách shortlist
   week6/, week7/            Hai công thức, K thích nghi và dự đoán OOF
-  week8/                    SNP bổ sung và gain theo từng bước thêm cặp
+  week8/                    SNP nổi bật, mức tăng theo marker và từng cặp
   provenance/               Cấu hình, split, panel và trace lưu dạng JSONL nén
   validation/               Kết quả kiểm tra
 figures/                    Biểu đồ dùng trong báo cáo và slide
@@ -60,7 +60,7 @@ python project.py slides
 
 `verify` kiểm tra dữ liệu, SHA-256 của bộ máy chấm điểm, accuracy và macro-F1 tính lại từ OOF, tính lồng nhau của panel và tổng gain theo bước. Lệnh này cũng chạy 37 kiểm tra logic, dùng các bộ chấm điểm giả trong những kiểm tra đường greedy. Những lệnh tổng hợp trên đọc dữ liệu và dự đoán đã lưu, không fit classifier.
 
-`analyze` tạo lại các bảng trong `results/week8/` cùng biểu đồ SNP bổ sung, gain theo cặp và recall theo ancestry. Đầu vào gọn nằm trong `results/week8/inputs/`: dự đoán ở các bước cần so sánh, dự đoán panel 1 pp, trace và danh sách đặc trưng. Manifest SHA-256 đi cùng các đầu vào này.
+`analyze` tạo các bảng trong `results/week8/`, xếp SNP theo tổng tăng ròng của những bước chứa chúng, tổng hợp nhóm marker có loại phần giao nhau và vẽ biểu đồ. `snp_gain_ranking.csv` ghi số bước tăng/hòa/giảm, số lượt đúng tăng ròng và giá trị quy đổi OOF; `highlighted_snp_groups.csv` tính mỗi bước một lần trong nhóm SNP nổi bật. Hai SNP trong một cặp cùng chia sẻ kết quả của bước, nên tổng giữa các hàng SNP có phần giao nhau. Đầu vào nằm trong `results/week8/inputs/`: dự đoán ở các bước cần so sánh, dự đoán panel 1 pp, trace và danh sách đặc trưng. Manifest SHA-256 đi cùng các đầu vào này.
 
 `report` cần pdfLaTeX với hỗ trợ tiếng Việt T5, babel Vietnamese, Latin Modern, TikZ, booktabs, algorithm và siunitx. Có thể đưa `main.tex`, `chapters/` và `images/` trong `reports/Project1_IT3150/` lên Overleaf, rồi biên dịch `main.tex` ba lần. `slides` tạo PowerPoint bằng python-pptx; PDF slide có thể xuất bằng PowerPoint hoặc LibreOffice.
 
@@ -89,5 +89,7 @@ Trung bình OOF qua năm seed, công thức mới ở ngưỡng inner 0,5 pp:
 | Seldin-127 | 41,44 | 67,4% | 91,717% | 90,177% |
 
 XGBoost full đạt accuracy 96,222% và 94,593%; TabPFN full đạt 97,444% và 97,053%, tương ứng Kidd và Seldin. Từ ngưỡng 1 xuống 0,5 pp, accuracy của công thức mới tăng 0,391 pp và 0,575 pp. Phân tích các bước thêm cặp khớp với mức tăng ròng 49 và 72 lượt dự đoán đúng qua năm lần OOF. Cohort được dùng chung giữa các seed; SD mô tả biến thiên theo phép chia.
+
+Trên Kidd, hai bước chứa rs12913832 tăng ròng 18 lượt đúng, chiếm 36,7% phần tăng chung; các SNP đi cùng là rs4918664 và rs3823159. Trên Seldin, các bước chứa rs4984913, rs12130799 hoặc rs12544346 tăng ròng 38 lượt, chiếm 52,8% sau khi tính mỗi bước một lần. Mức tăng được đo cho bước thêm cặp và fit lại classifier trong panel cụ thể. Những rsID này là ứng viên để tiếp tục kiểm tra riêng từng marker.
 
 Nguồn dữ liệu: snapshot `Linh126-minari/Project1_HUST_2026`, commit `cd84b3e2`; manifest và file gốc được lưu trong `data/source_repo/`.

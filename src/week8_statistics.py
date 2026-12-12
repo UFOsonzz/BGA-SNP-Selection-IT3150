@@ -115,6 +115,34 @@ def main():
     pairs=pairs.sort_values(['dataset','variant','net_correct_sum'],ascending=[True,True,False]);save(pairs,'pair_contributions')
     np.testing.assert_allclose(pairs.groupby(['dataset','variant']).contribution_to_mean_oof_pp.sum().sort_index(),
         summary.set_index(['dataset','variant']).accuracy_gain_pp.sort_index(),atol=1e-12)
+    # Each row describes the observed steps containing a marker. The two
+    # markers in a pair share that observation; their row totals overlap.
+    context=snps.merge(steps[['dataset','variant','seed','outer_fold','k_after','corrected','broken']],
+        on=['dataset','variant','seed','outer_fold','k_after'],validate='many_to_one')
+    ranked=context.groupby(['dataset','variant','rsid']).agg(
+        n_steps=('seed','size'),n_seeds=('seed','nunique'),
+        positive_steps=('step_net_correct',lambda q:int((q>0).sum())),
+        zero_steps=('step_net_correct',lambda q:int((q==0).sum())),
+        negative_steps=('step_net_correct',lambda q:int((q<0).sum())),
+        corrected_in_steps=('corrected','sum'),broken_in_steps=('broken','sum'),
+        net_correct_in_steps=('step_net_correct','sum'),partner_groups=('added_pair','nunique')).reset_index()
+    ranked=ranked.merge(summary[['dataset','variant','net_correct_total']],on=['dataset','variant'],validate='many_to_one')
+    ranked['associated_oof_gain_pp']=100*ranked.net_correct_in_steps/(5*2504)
+    ranked['share_of_total_net_pct']=100*ranked.net_correct_in_steps/ranked.net_correct_total
+    ranked=ranked.sort_values(['dataset','variant','net_correct_in_steps','positive_steps','rsid'],ascending=[True,True,False,False,True])
+    ranked['rank']=ranked.groupby(['dataset','variant']).cumcount()+1
+    assert (ranked.groupby(['dataset','variant']).net_correct_in_steps.sum()==2*summary.set_index(['dataset','variant']).net_correct_total).all()
+    save(ranked,'snp_gain_ranking')
+    groups=[]
+    for ds,markers in [('kidd',['rs12913832']),('seldin',['rs4984913','rs12130799','rs12544346'])]:
+        q=steps[(steps.dataset==ds)&(steps.variant=='new')]
+        q=q[q.added_pair.map(lambda pair:bool(set(pair.split(';'))&set(markers)))]
+        total=int(summary[(summary.dataset==ds)&(summary.variant=='new')].net_correct_total.iloc[0])
+        groups.append(dict(dataset=ds,variant='new',rsids=';'.join(markers),n_distinct_steps=len(q),
+            corrected_in_steps=int(q.corrected.sum()),broken_in_steps=int(q.broken.sum()),
+            net_correct_in_steps=int(q.net_correct.sum()),associated_oof_gain_pp=100*q.net_correct.sum()/(5*2504),
+            share_of_total_net_pct=100*q.net_correct.sum()/total))
+    save(pd.DataFrame(groups),'highlighted_snp_groups')
     cls=changes.groupby(['dataset','variant','ancestry']).agg(n=('sample','size'),corrected=('corrected','sum'),broken=('broken','sum')).reset_index()
     cls['net_correct']=cls.corrected-cls.broken;cls['recall_gain_pp']=100*cls.net_correct/cls.n;save(cls,'class_prediction_changes')
     ref=pd.read_csv(ROOT/'results/week7/analysis/paired_differences_summary.csv')
@@ -122,6 +150,17 @@ def main():
         expected=ref[(ref.dataset==r.dataset)&(ref.comparison==r.variant+'_0.5_minus_1')].iloc[0]
         assert abs(r.accuracy_gain_pp-expected.accuracy_delta_pp_mean)<1e-10
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':11})
+    fig,axes=plt.subplots(1,2,figsize=(12.8,5.1))
+    for ax,ds,name in zip(axes,['kidd','seldin'],['Kidd-55','Seldin-127']):
+        q=ranked[(ranked.dataset==ds)&(ranked.variant=='new')].head(8).iloc[::-1]
+        bars=ax.barh(q.rsid,q.net_correct_in_steps,color='#157F91')
+        for bar,r in zip(bars,q.itertuples()):
+            ax.text(r.net_correct_in_steps+.25,bar.get_y()+bar.get_height()/2,
+                f'+{r.net_correct_in_steps} · {r.positive_steps}/{r.n_steps} bước tăng',va='center',fontsize=9)
+        ax.set(title=name,xlabel='Số lượt đúng tăng ròng ở các bước chứa SNP')
+        ax.set_xlim(0,q.net_correct_in_steps.max()*1.65);ax.grid(axis='x',alpha=.15);ax.set_axisbelow(True)
+    fig.text(.5,.015,'Mỗi bước gồm hai SNP và fit lại classifier; số liệu giữa các SNP cùng cặp có phần giao nhau.',ha='center',fontsize=10)
+    fig.tight_layout(rect=(0,.05,1,1));fig.savefig(FIG/'snp_gain_ranking.png',dpi=180);plt.close(fig)
     for v in ['new','old']:
         fig,axes=plt.subplots(1,2,figsize=(12.8,4.8))
         for ax,ds,name in zip(axes,['kidd','seldin'],['Kidd-55','Seldin-127']):

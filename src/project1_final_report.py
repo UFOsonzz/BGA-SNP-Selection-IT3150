@@ -249,29 +249,35 @@ Mã nguồn gồm phần chuẩn hóa dữ liệu, bộ máy chia fold và chấ
 
 
 def week8_results():
-    out=[r'\section{Các SNP bổ sung khi hạ ngưỡng dừng}',r'\subsection{Ghép panel và đối chiếu dự đoán}',
-        'Để xem phần tăng accuracy đến từ đâu, panel ở ngưỡng 1 và 0,5 pp được ghép theo cùng dataset, công thức, seed và outer fold. Cả 100 cặp panel đều có quan hệ lồng nhau: panel 0,5 pp giữ các SNP của panel 1 pp và bổ sung những SNP ở các bước sau của cùng đường greedy. So sánh dùng các dự đoán đã lưu, gồm 25 cặp fold cho mỗi dataset và công thức.']
+    out=[r'\section{Những SNP góp phần cải thiện accuracy}',
+        'Khi giảm ngưỡng dừng từ 1 xuống 0,5 pp, phần tăng accuracy của công thức mới gắn rõ với rs12913832 trên Kidd và nhóm rs4984913, rs12130799, rs12544346 trên Seldin. Các SNP này xuất hiện trong những bước thêm cặp có mức tăng dự đoán đúng lớn. Mỗi bước được đối chiếu với panel ngay trước đó trên cùng outer test, nhờ vậy có thể xác định marker đi cùng thay đổi chất lượng và lượng hóa mức tăng quan sát được.',
+        r'\subsection{Đo mức tăng ở các bước chứa SNP}',
+        'Panel ở hai ngưỡng được ghép theo cùng dataset, công thức, seed và outer fold. Cả 100 cặp panel đều lồng nhau; mỗi dataset và công thức có 25 cặp fold. Với bước thêm cặp t, gọi $c_t$ là số lượt sai chuyển đúng và $b_t$ là số lượt đúng chuyển sai. Mức tăng ròng $g_t$ = $c_t$ − $b_t$. Cộng $g_t$ qua các bước sau mốc 1 pp cho đúng mức tăng giữa hai panel cuối cùng.']
     summary=pd.read_csv(ROOT/'results/week8/threshold_gain_summary.csv');rows=[]
     for r in summary.itertuples():
         rows.append([DS[r.dataset]+'/'+VN[r.variant],f'{r.added_mean:.2f}',int(r.corrected_total),int(r.broken_total),int(r.net_correct_total),f'{r.accuracy_gain_pp:+.3f}',f'{r.seeds_improved}/5'])
     out.append(table(['Cấu hình','SNP thêm TB','Sai→đúng','Đúng→sai','Đúng tăng ròng','Gain Acc (pp)','Seed tăng'],rows,'Thay đổi từ delta 1 xuống 0,5 pp. Số dự đoán được cộng qua năm lần OOF trên cùng 2.504 cá thể.'))
     out.append('Với công thức mới, Kidd có 112 lượt dự đoán sai chuyển thành đúng và 63 lượt đúng chuyển thành sai, tăng ròng 49 trên 12.520 lượt dự đoán OOF; accuracy tăng 0,391 pp. Seldin có 203 lượt được sửa đúng và 131 lượt trở thành sai, tăng ròng 72 lượt; accuracy tăng 0,575 pp. Năm seed của cả hai bộ marker đều có accuracy tăng. Những lượt dự đoán lặp qua seed dùng chung cohort, nên số 12.520 biểu thị quy mô đánh giá lặp.')
-    out.append(r'\subsection{Tần suất các SNP được thêm}')
-    freq=pd.read_csv(ROOT/'results/week8/added_snp_frequency.csv');rows=[]
+    out.append('Để nhận diện SNP nổi bật, các bước chứa cùng một rsID được gom lại và xếp theo tổng $g_t$. Bảng dưới ghi cả số bước tăng, hòa, giảm để thấy mức nhất quán giữa các ngữ cảnh panel. Cột quy đổi OOF bằng tổng $g_t$ chia cho 12.520 rồi nhân 100. Hai SNP của một cặp cùng gắn với kết quả của bước đó, nên các hàng SNP có phần giao nhau. Các cặp và nhóm marker được tính mỗi bước một lần khi tổng hợp mức đóng góp chung.')
+    out.append(r'\subsection{Các SNP nổi bật trên Kidd và Seldin}')
+    ranked=pd.read_csv(ROOT/'results/week8/snp_gain_ranking.csv');rows=[]
     for ds in DS:
-        for r in freq[(freq.dataset==ds)&(freq.variant=='new')].head(8).itertuples():
-            rows.append([DS[ds],r.rsid,int(r.n_added_panels),f'{r.added_frequency_pct:.0f}',f'{r.step_gain_mean_pp:+.3f}'])
-    out.append(table(['Panel','SNP','Số panel bổ sung','Tỷ lệ /25 (%)','Gain bước đi kèm (pp)'],rows,'Các SNP thường được bổ sung của công thức mới. Gain đi kèm là trung bình bước thêm cặp chứa SNP đó.'))
-    out.append('Ở Kidd, rs12439433 được bổ sung trong 6/25 panel, rs459920 trong 5/25 panel; rs1229984, rs2196051 và rs3823159 cùng xuất hiện ở 4/25 panel. Ở Seldin, rs1760921 được thêm ở 7/25 panel và rs7745461 ở 6/25 panel. Tần suất cao cho thấy marker thường nằm ở phần mở rộng của đường chọn. Một số bước chứa SNP này có gain outer âm hoặc bằng không, nên cần đọc tần suất cùng thay đổi dự đoán và ngữ cảnh panel.')
-    out.append(pic(ROOT/'figures/week8/added_snp_frequency_new.png','Tần suất các SNP được bổ sung khi hạ delta inner 1 xuống 0,5 pp, công thức mới.'))
-    out.append(r'\subsection{Phân rã gain theo từng bước thêm cặp}')
-    out.append('Với mỗi bước sau mốc 1 pp, lấy số dự đoán sai chuyển đúng trừ số đúng chuyển sai để được mức tăng ròng của bước. Tổng các mức tăng ròng dọc đường chọn bằng thay đổi cuối cùng giữa hai panel. Khi cộng theo một cặp SNP qua các fold và chia cho 5 × 2.504, ta thu được phần đóng góp của các bước đó vào chênh lệch accuracy OOF trung bình. Kết quả phản ánh cặp được thêm cùng việc fit lại classifier trong panel tại thời điểm đó.')
+        for r in ranked[(ranked.dataset==ds)&(ranked.variant=='new')].head(6).itertuples():
+            rows.append([DS[ds],r.rsid,int(r.n_steps),f'{r.positive_steps}/{r.zero_steps}/{r.negative_steps}',int(r.net_correct_in_steps),f'{r.associated_oof_gain_pp:+.3f}'])
+    out.append(table(['Panel','SNP','Số bước','Tăng/hòa/giảm','Đúng tăng ròng','Quy đổi OOF (pp)'],rows,'Các SNP có tổng tăng ròng lớn nhất ở những bước chứa chúng, công thức mới. Số liệu giữa các SNP cùng cặp có phần giao nhau.'))
+    out.append('Trên Kidd, rs12913832 nổi bật nhất: cả hai bước chứa SNP này đều tăng accuracy, với mức tăng ròng lần lượt 12 và 6 lượt đúng. Hai bước cộng lại tăng 18 lượt, quy đổi 0,144 pp và chiếm 36,7\\% mức tăng ròng 49 lượt của Kidd. Các SNP đi cùng là rs4918664 và rs3823159. rs4918664 nằm trong bước tăng mạnh nhất; rs3823159 còn xuất hiện ở ba bước khác và có tổng tăng ròng 7 lượt. rs12439433 cũng tăng ròng 7 lượt qua sáu bước, trong đó năm bước tăng và một bước giảm.')
+    out.append('Trên Seldin, rs4984913 và rs12130799 cùng đứng đầu với tổng tăng ròng 15 lượt ở các bước chứa chúng, quy đổi 0,120 pp cho từng nhóm bước. rs12544346 đạt 14 lượt, tương ứng 0,112 pp. rs4984913 có bốn trong năm bước tăng, bước còn lại hòa; rs12130799 có ba trong bốn bước tăng; rs12544346 có bốn trong năm bước tăng. Gộp các bước chứa ít nhất một trong ba SNP và tính mỗi bước một lần cho mức tăng ròng 38 lượt, tương ứng 0,304 pp và 52,8\\% mức tăng chung của Seldin.')
+    out.append('Số lần xuất hiện bổ sung thêm góc nhìn về đường chọn. rs459920 được thêm ở năm panel Kidd nhưng các bước chứa nó cộng lại tăng ròng 2 lượt. Trên Seldin, rs1760921 xuất hiện ở bảy panel và rs7745461 ở sáu panel; tổng thay đổi của các bước tương ứng là −3 và −1 lượt. Vì vậy, phần giải thích mức tăng accuracy ưu tiên mức thay đổi dự đoán cùng tính nhất quán của bước thêm.')
+    out.append(pic(ROOT/'figures/week8/snp_gain_ranking.png','Các SNP nổi bật theo mức tăng ròng của những bước chứa chúng, công thức mới. Nhãn bên phải ghi tổng tăng ròng và số bước tăng trên số bước xuất hiện.'))
+    out.append(r'\subsection{Những cặp SNP tạo mức tăng lớn}')
+    out.append('Ở cấp cặp SNP, mỗi bước xuất hiện một lần trong phép cộng. Tổng đóng góp của toàn bộ cặp vì thế khớp với mức tăng accuracy cuối cùng. Mức tăng đo được bao gồm ảnh hưởng của hai SNP mới và việc fit lại classifier trên panel tại thời điểm đó.')
     pairs=pd.read_csv(ROOT/'results/week8/pair_contributions.csv');rows=[]
     for ds in DS:
         for r in pairs[(pairs.dataset==ds)&(pairs.variant=='new')].head(5).itertuples():
             rows.append([DS[ds],r.added_pair.replace(';',' + '),int(r.n_steps),int(r.net_correct_sum),f'{r.contribution_to_mean_oof_pp:+.3f}'])
     out.append(table(['Panel','Cặp thêm','Số bước','Đúng tăng ròng','Đóng góp OOF (pp)'],rows,'Các bước thêm cặp có đóng góp ròng lớn nhất, công thức mới. Mỗi cặp trong bảng xuất hiện ở một fold.'))
-    out.append('Ví dụ Kidd/seed 2024/fold 2, bước K=12 lên 14 thêm rs12913832 và rs4918664: 14 dự đoán được sửa đúng, 2 dự đoán trở thành sai, tăng ròng 12/501 và accuracy outer tăng 2,395 pp trên riêng fold đó. Bước này đóng góp 0,096 pp vào gain trung bình năm seed. Ở Seldin/seed 42/fold 3, cặp rs12629908 và rs8035124 tăng ròng 9/501, tương ứng 1,796 pp trên fold và 0,072 pp trong trung bình chung. Mỗi cặp được quan sát trong ngữ cảnh panel riêng; cần nhiều lần xuất hiện hơn để đánh giá độ ổn định của hiệu ứng.')
+    out.append('Cặp rs12913832 + rs4918664 tạo bước tăng lớn nhất trên Kidd: tại seed 2024/fold 2, K tăng từ 12 lên 14, có 14 lượt sai chuyển đúng và 2 lượt đúng chuyển sai. Mức tăng ròng 12/501 tương ứng 2,395 pp trên fold, đóng góp 0,096 pp vào trung bình OOF và chiếm 24,5\\% mức tăng chung. Cặp rs12913832 + rs3823159 ở seed 7/fold 2 tăng ròng 6 lượt, đóng góp thêm 0,048 pp.')
+    out.append('Trên Seldin, cặp rs12629908 + rs8035124 tại seed 42/fold 3 tăng ròng 9/501, đóng góp 0,072 pp và chiếm 12,5\\% mức tăng chung. Ba cặp rs1040404 + rs4918842, rs12130799 + rs1513181 và rs1500127 + rs192655 cùng tăng ròng 8 lượt, tương ứng 0,064 pp mỗi cặp. Mỗi cặp trong nhóm dẫn đầu xuất hiện ở một fold, do đó độ ổn định của riêng cặp cần được xem tiếp trên nhiều phép chia.')
     out.append(pic(ROOT/'figures/week8/pair_gain_decomposition.png','Phần đóng góp của các bước thêm cặp vào gain accuracy OOF, công thức mới.'))
     out.append(r'\subsection{Những nhóm ancestry hưởng lợi}')
     cls=pd.read_csv(ROOT/'results/week8/class_prediction_changes.csv');rows=[]
@@ -279,7 +285,7 @@ def week8_results():
         for r in cls[(cls.dataset==ds)&(cls.variant=='new')].itertuples():
             rows.append([DS[ds],r.ancestry,int(r.corrected),int(r.broken),int(r.net_correct),f'{r.recall_gain_pp:+.3f}'])
     out.append(table(['Panel','Ancestry','Sai→đúng','Đúng→sai','Tăng ròng','Delta recall (pp)'],rows,'Thay đổi recall theo ancestry khi hạ ngưỡng, công thức mới; cộng qua năm lần OOF.'))
-    out.append('AMR có mức tăng recall rõ nhất: 1,095 pp trên Kidd và 2,305 pp trên Seldin. SAS tăng tương ứng 0,532 và 0,859 pp. Các marker bổ sung vì thế chủ yếu giúp xử lý những phân biệt còn khó trong panel nhỏ. Dữ liệu hiện có xác định được các SNP, cặp SNP và bước thay đổi dự đoán liên quan đến gain; muốn tách hiệu ứng riêng của từng SNP trong phần bổ sung cần thêm phép đánh giá theo marker. Các thống kê ở đây giữ nguyên đường chọn đã được quyết định bằng inner CV.')
+    out.append('AMR có mức tăng recall rõ nhất: 1,095 pp trên Kidd và 2,305 pp trên Seldin. SAS tăng tương ứng 0,532 và 0,859 pp. Kết quả gợi ý các marker bổ sung giúp cải thiện những phân biệt còn khó trong panel nhỏ. Các rsID nổi bật ở trên là ứng viên để đánh giá sâu hơn; phép bỏ riêng từng SNP khỏi panel mở rộng sẽ giúp tách mức đóng góp của marker đó khỏi SNP đi cùng. Thống kê hiện tại bám theo các panel và thứ tự chọn do inner CV quyết định.')
     out.append(pic(ROOT/'figures/week8/class_recall_gain.png','Thay đổi recall theo ancestry, công thức mới, delta inner 1 xuống 0,5 pp.'))
     return '\n\n'.join(out)
 
@@ -535,7 +541,7 @@ Quy trình thực nghiệm có thể truy vết từ phép chia mẫu đến t�
 \section{Hạn chế và hướng phát triển}
 Hiệu quả của shortlist thay đổi theo bộ marker và classifier. Công thức bổ sung G và độ phủ AF tạo ra các panel khác nhau nhưng ưu thế accuracy trung bình còn nhỏ, thiếu nhất quán giữa các cấu hình. Khoảng cách tới full trên outer OOF vẫn lớn hơn ngưỡng dừng inner. Các quan sát được lặp trên cùng cohort, nên cần dữ liệu độc lập để kiểm tra khả năng áp dụng rộng hơn.
 
-Hướng tiếp theo là cố định một số panel có triển vọng, đánh giá trên cohort ngoài và khảo sát dữ liệu thiếu genotype. Có thể cải thiện cách sàng lọc các cặp ở những bước cuối, khi gain nhỏ và đường chọn nhạy với phép chia. Với những SNP thường được bổ sung khi hạ ngưỡng, phép kiểm tra riêng từng marker hoặc từng nhóm marker sẽ giúp xác định rõ hơn vai trò của chúng trong panel.
+Hướng tiếp theo là cố định một số panel có triển vọng, đánh giá trên cohort ngoài và khảo sát dữ liệu thiếu genotype. Có thể cải thiện cách sàng lọc các cặp ở những bước cuối, khi gain nhỏ và đường chọn nhạy với phép chia. Các bước chứa rs12913832 trên Kidd và nhóm rs4984913, rs12130799, rs12544346 trên Seldin có mức tăng ròng nổi bật; phép kiểm tra riêng từng marker hoặc từng nhóm marker sẽ giúp làm rõ vai trò của chúng trong panel.
 '''
 
 
